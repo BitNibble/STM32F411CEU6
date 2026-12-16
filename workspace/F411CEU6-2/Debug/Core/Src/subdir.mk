@@ -28,7 +28,7 @@ C_DEPS += \
 
 # Each subdirectory must supply rules for building sources it contributes
 Core/Src/%.o Core/Src/%.su Core/Src/%.cyclo: ../Core/Src/%.c Core/Src/subdir.mk
-	arm-none-eabi-gcc "$<" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DSTM32F411xE -c -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/Core/Inc -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/Drivers/CMSIS/Device/ST/STM32F4xx/Include -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/Drivers/CMSIS/Include -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/lib/src -O0 -ffunction-sections -fdata-sections -Wall -Wextra -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "$@"
+	arm-none-eabi-gcc "$<" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DSTM32F411xE -c -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/Core/Inc -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/Drivers/CMSIS/Device/ST/STM32F4xx/Include -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/Drivers/CMSIS/Include -IC:/Embedded/STM32F411CEU6/workspace/F411CEU6-2/lib/src -O0 -ffunction-sections -fdata-sections -Wall -Wextra -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "$@"
 
 clean: clean-Core-2f-Src
 
