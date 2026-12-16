@@ -1,5 +1,5 @@
 /**********************************************************************
-	stm32f4_hw.h
+stm32f4_hw.h
 Author:   <sergio.salazar.santos@gmail.com>
 License:  GNU General Public License
 Hardware: STM32F4 Family

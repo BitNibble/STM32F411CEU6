@@ -1,5 +1,5 @@
 /**********************************************************************
-	stm32f4_dev.h
+stm32f4_dev.h
 Author:   <sergio.salazar.santos@gmail.com>
 License:  GNU General Public License
 Hardware: STM32F4 Family

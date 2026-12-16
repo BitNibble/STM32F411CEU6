@@ -1,11 +1,11 @@
 /**********************************************************************
-	stm32f411ceu6.h
+stm32f411ceu6.h
 Author:   <sergio.salazar.santos@gmail.com>
 License:  GNU General Public License
 Hardware: STM32F411CEU6
 **********************************************************************/
 #ifndef STM32F4XX_FAMILY_H
-	#define STM32F4XX_FAMILY_H
+#define STM32F4XX_FAMILY_H
 
 #include "stm32f4_dev.h"
 #include "stm32x_gpio.h"

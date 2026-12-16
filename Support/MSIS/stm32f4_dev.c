@@ -1,5 +1,5 @@
 /**********************************************************************
-	stm32f4_dev.c
+stm32f4_dev.c
 Author:   <sergio.salazar.santos@gmail.com>
 License:  GNU General Public License
 Hardware: STM32F4 Family
@@ -356,125 +356,125 @@ static void enable_dev_peripheral(const void *peripheral_base)
 		case SPI5_BASE:         SET_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI5EN);     break;
 		#endif
 		/* ADC & Connectivity */
-case ADC1_BASE:         SET_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_ADC1EN);     break;
-#ifdef SDIO_BASE
-case SDIO_BASE:         SET_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SDIOEN);     break;
-#endif
-#ifdef USB_OTG_FS_PERIPH_BASE
-case USB_OTG_FS_PERIPH_BASE: SET_BIT(core_setup.rcc->AHB2ENR, RCC_AHB2ENR_OTGFSEN); break;
-#endif
-default:                break;
-}
-__DSB();
-volatile uint32_t dummy = core_setup.rcc->APB1ENR;
-(void)dummy;
+		case ADC1_BASE:         SET_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_ADC1EN);     break;
+		#ifdef SDIO_BASE
+		case SDIO_BASE:         SET_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SDIOEN);     break;
+		#endif
+		#ifdef USB_OTG_FS_PERIPH_BASE
+		case USB_OTG_FS_PERIPH_BASE: SET_BIT(core_setup.rcc->AHB2ENR, RCC_AHB2ENR_OTGFSEN); break;
+		#endif
+		default:                break;
+	}
+	__DSB();
+	volatile uint32_t dummy = core_setup.rcc->APB1ENR;
+	(void)dummy;
 }
 static void disable_dev_peripheral(const void *peripheral_base)
 {
-if (peripheral_base == NULL) return;
-switch ((uint32_t)peripheral_base)
-{
-case SYSCFG_BASE:       CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SYSCFGEN); break;
-case PWR_BASE:          CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_PWREN);    break;
-case CRC_BASE:          CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_CRCEN);    break;
-case WWDG_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_WWDGEN);   break;
-case GPIOA_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOAEN);  break;
-case GPIOB_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOBEN);  break;
-case GPIOC_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOCEN);  break;
-#ifdef GPIOD_BASE
-case GPIOD_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIODEN);  break;
-#endif
-#ifdef GPIOE_BASE
-case GPIOE_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOEEN);  break;
-#endif
-#ifdef GPIOH_BASE
-case GPIOH_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOHEN);  break;
-#endif
-case DMA1_BASE:         CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_DMA1EN);   break;
-case DMA2_BASE:         CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_DMA2EN);   break;
-case TIM1_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM1EN);   break;
-#ifdef TIM9_BASE
-case TIM9_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM9EN);   break;
-#endif
-#ifdef TIM10_BASE
-case TIM10_BASE:        CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM10EN);  break;
-#endif
-#ifdef TIM11_BASE
-case TIM11_BASE:        CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM11EN);  break;
-#endif
-case TIM2_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM2EN);   break;
-case TIM3_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM3EN);   break;
-case TIM4_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM4EN);   break;
-case TIM5_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM5EN);   break;
-case USART1_BASE:       CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_USART1EN); break;
-case USART2_BASE:       CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_USART2EN); break;
-#ifdef USART6_BASE
-case USART6_BASE:       CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_USART6EN); break;
-#endif
-case I2C1_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_I2C1EN);   break;
-case I2C2_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_I2C2EN);   break;
-case I2C3_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_I2C3EN);   break;
-case SPI1_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI1EN);   break;
-case SPI2_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_SPI2EN);   break;
-case SPI3_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_SPI3EN);   break;
-#ifdef SPI4_BASE
-case SPI4_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI4EN);   break;
-#endif
-#ifdef SPI5_BASE
-case SPI5_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI5EN);   break;
-#endif
-case ADC1_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_ADC1EN);   break;
-#ifdef SDIO_BASE
-case SDIO_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SDIOEN);   break;
-#endif
-#ifdef USB_OTG_FS_PERIPH_BASE
-case USB_OTG_FS_PERIPH_BASE: CLEAR_BIT(core_setup.rcc->AHB2ENR, RCC_AHB2ENR_OTGFSEN); break;
-#endif
-default:                break;
-}
-__DSB();
+	if (peripheral_base == NULL) return;
+	switch ((uint32_t)peripheral_base)
+	{
+		case SYSCFG_BASE:       CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SYSCFGEN); break;
+		case PWR_BASE:          CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_PWREN);    break;
+		case CRC_BASE:          CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_CRCEN);    break;
+		case WWDG_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_WWDGEN);   break;
+		case GPIOA_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOAEN);  break;
+		case GPIOB_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOBEN);  break;
+		case GPIOC_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOCEN);  break;
+		#ifdef GPIOD_BASE
+		case GPIOD_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIODEN);  break;
+		#endif
+		#ifdef GPIOE_BASE
+		case GPIOE_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOEEN);  break;
+		#endif
+		#ifdef GPIOH_BASE
+		case GPIOH_BASE:        CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_GPIOHEN);  break;
+		#endif
+		case DMA1_BASE:         CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_DMA1EN);   break;
+		case DMA2_BASE:         CLEAR_BIT(core_setup.rcc->AHB1ENR, RCC_AHB1ENR_DMA2EN);   break;
+		case TIM1_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM1EN);   break;
+		#ifdef TIM9_BASE
+		case TIM9_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM9EN);   break;
+		#endif
+		#ifdef TIM10_BASE
+		case TIM10_BASE:        CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM10EN);  break;
+		#endif
+		#ifdef TIM11_BASE
+		case TIM11_BASE:        CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_TIM11EN);  break;
+		#endif
+		case TIM2_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM2EN);   break;
+		case TIM3_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM3EN);   break;
+		case TIM4_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM4EN);   break;
+		case TIM5_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_TIM5EN);   break;
+		case USART1_BASE:       CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_USART1EN); break;
+		case USART2_BASE:       CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_USART2EN); break;
+		#ifdef USART6_BASE
+		case USART6_BASE:       CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_USART6EN); break;
+		#endif
+		case I2C1_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_I2C1EN);   break;
+		case I2C2_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_I2C2EN);   break;
+		case I2C3_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_I2C3EN);   break;
+		case SPI1_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI1EN);   break;
+		case SPI2_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_SPI2EN);   break;
+		case SPI3_BASE:         CLEAR_BIT(core_setup.rcc->APB1ENR, RCC_APB1ENR_SPI3EN);   break;
+		#ifdef SPI4_BASE
+		case SPI4_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI4EN);   break;
+		#endif
+		#ifdef SPI5_BASE
+		case SPI5_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SPI5EN);   break;
+		#endif
+		case ADC1_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_ADC1EN);   break;
+		#ifdef SDIO_BASE
+		case SDIO_BASE:         CLEAR_BIT(core_setup.rcc->APB2ENR, RCC_APB2ENR_SDIOEN);   break;
+		#endif
+		#ifdef USB_OTG_FS_PERIPH_BASE
+		case USB_OTG_FS_PERIPH_BASE: CLEAR_BIT(core_setup.rcc->AHB2ENR, RCC_AHB2ENR_OTGFSEN); break;
+		#endif
+		default:                break;
+	}
+	__DSB();
 }
 /*** V-Tables ***/
 static DEV_get get_setup = {
-.pll_source  = get_pll_source,
-.pllm        = get_pllm,
-.plln        = get_plln,
-.pllp        = get_pllp,
-.pllq        = get_pllq,
-.pll_vco_in  = get_pll_vco_in,
-.pll_vco_out = get_pll_vco_out,
-.pllclk      = get_pllclk,
-.sysclk      = get_sysclk,
-.hclk        = get_hclk,
-.systickclk  = get_systickclk,
-.pclk1       = get_pclk1,
-.pclk2       = get_pclk2,
-.timclk1     = get_timclk1,
-.timclk2     = get_timclk2,
-.adc_clk     = get_adc_clk
+	.pll_source  = get_pll_source,
+	.pllm        = get_pllm,
+	.plln        = get_plln,
+	.pllp        = get_pllp,
+	.pllq        = get_pllq,
+	.pll_vco_in  = get_pll_vco_in,
+	.pll_vco_out = get_pll_vco_out,
+	.pllclk      = get_pllclk,
+	.sysclk      = get_sysclk,
+	.hclk        = get_hclk,
+	.systickclk  = get_systickclk,
+	.pclk1       = get_pclk1,
+	.pclk2       = get_pclk2,
+	.timclk1     = get_timclk1,
+	.timclk2     = get_timclk2,
+	.adc_clk     = get_adc_clk
 };
 static DEV_run run_setup = {
-.enable_fpu         = enable_dev_fpu,
-.disable_fpu        = disable_dev_fpu,
-.enable_peripheral  = enable_dev_peripheral,
-.disable_peripheral = disable_dev_peripheral,
-.enable_irq         = __NVIC_EnableIRQ,
-.disable_irq        = __NVIC_DisableIRQ,
-.irq_setpriority    = __NVIC_SetPriority
+	.enable_fpu         = enable_dev_fpu,
+	.disable_fpu        = disable_dev_fpu,
+	.enable_peripheral  = enable_dev_peripheral,
+	.disable_peripheral = disable_dev_peripheral,
+	.enable_irq         = __NVIC_EnableIRQ,
+	.disable_irq        = __NVIC_DisableIRQ,
+	.irq_setpriority    = __NVIC_SetPriority
 };
 /*** DEV HANDLER ***/
 static STM32_DEVICE device = {
-.core  = &core_setup,
-.gpio  = &gpio_setup,
-.dma   = &dma_setup,
-.tim   = &tim_setup,
-.usart = &usart_setup,
-.spi   = &spi_setup,
-.i2c   = &i2c_setup,
-.adc   = &adc_setup,
-.ext   = &ext_setup,
-.get   = &get_setup,
-.run   = &run_setup
+	.core  = &core_setup,
+	.gpio  = &gpio_setup,
+	.dma   = &dma_setup,
+	.tim   = &tim_setup,
+	.usart = &usart_setup,
+	.spi   = &spi_setup,
+	.i2c   = &i2c_setup,
+	.adc   = &adc_setup,
+	.ext   = &ext_setup,
+	.get   = &get_setup,
+	.run   = &run_setup
 };
 /*** DEV ACCESSOR FUNCTION */
 STM32_DEVICE dev(void) { return &device; }
