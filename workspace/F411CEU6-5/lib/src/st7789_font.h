@@ -66,6 +66,5 @@ extern const uint8_t star36x36_filled_Table[180] PROGMEM;
 extern const uint8_t star42x42_filled_Table[252] PROGMEM;
 
 #endif
-
 /*** EOF ***/
 

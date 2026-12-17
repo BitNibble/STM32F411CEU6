@@ -36,20 +36,20 @@ void USART1_defualt_init(void)
     dev()->run->enable_peripheral(USART1);
 
     // GPIO config
-    gpio()->moder(dev()->gpio->a, 9, MODE_AF);
-    gpio()->moder(dev()->gpio->a,10, MODE_AF);
+    gpio()->moder(dev()->gpio->a, MODE_AF, 9);
+    gpio()->moder(dev()->gpio->a, MODE_AF, 10);
 
-    gpio()->af(dev()->gpio->a, 9, 7);
-    gpio()->af(dev()->gpio->a, 10, 7);
+    gpio()->af(dev()->gpio->a, 7, 9);
+    gpio()->af(dev()->gpio->a, 7, 10);
 
-    gpio()->ospeed(dev()->gpio->a, 9, 3);
-    gpio()->ospeed(dev()->gpio->a, 10, 3);
+    gpio()->ospeed(dev()->gpio->a, 3, 9);
+    gpio()->ospeed(dev()->gpio->a, 3, 10);
 
-    gpio()->otype(dev()->gpio->a, 9, 0);
-    gpio()->otype(dev()->gpio->a, 10, 0);
+    gpio()->otype(dev()->gpio->a, 0, 9);
+    gpio()->otype(dev()->gpio->a, 0, 10);
 
-    gpio()->pupd(dev()->gpio->a, 9, 0);   // TX no pull
-    gpio()->pupd(dev()->gpio->a, 10, 2);  // RX pull-up (REQUIRED)
+    gpio()->pupd(dev()->gpio->a, 0, 9);   // TX no pull
+    gpio()->pupd(dev()->gpio->a, 2, 10);  // RX pull-up (REQUIRED)
 
     // Baud rate / sampling
     usart1()->samplingmode(0, 38400);
@@ -251,7 +251,6 @@ char USART1_ReceiveChar(void) {
     while (!(USART1->SR & USART_SR_RXNE)); // Wait until RX is ready
     USART1->CR1 &= ~USART_CR1_RXNEIE;
     return USART1_GetChar();	// Return the received character
-    //USART1->CR1 &= ~USART_CR1_RXNEIE;
 }
 void USART1_RxFlush(void) {
 	usart1_rx_index = 0;

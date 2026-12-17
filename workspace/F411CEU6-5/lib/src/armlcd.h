@@ -60,17 +60,5 @@ ARMLCD0_Handler ARMLCD0_enable(GPIO_TypeDef* reg);
 ARMLCD0_Handler* lcd0(void);
 
 #endif
-
 /***EOF***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 

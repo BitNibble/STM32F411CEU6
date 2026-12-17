@@ -60,6 +60,19 @@ typedef const struct {
 /*** DEV ACCESSOR FUNCTION ***/
 STM32_DEVICE* dev(void);
 
+/*******************************************************************/
+/************************* Generic UTILS ***************************/
+/*******************************************************************/
+typedef enum {
+    USART_STOP_1   = 0,
+    USART_STOP_0_5,
+    USART_STOP_2,
+    USART_STOP_1_5
+} USART_StopBits_t;
+
+typedef struct { uint8_t sequence[16]; uint8_t length; uint8_t index; } ADC_RegularTracker;
+typedef struct { uint8_t sequence[4];  uint8_t length; uint8_t index; } ADC_InjectTracker;
+
 #endif
 /*** EOF ***/
 

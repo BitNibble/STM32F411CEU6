@@ -38,29 +38,12 @@ typedef struct {
 // I2C -> I2C1,2,3
 typedef const struct
 {
-	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
-	void (*evnvic)(uint8_t state);
-	void (*ernvic)(uint8_t state);
-	void (*scl_clock)(uint32_t sclclock);
-	/*** Other ***/
 	void (*start)(void);
 	void (*connect)(uint16_t address, uint8_t rw);
 	void (*master_write)(uint8_t data);
 	uint8_t (*master_read)(uint8_t ack_nack);
 	void (*stop)(void);
 	uint8_t (*status)(void);
-
-	/* Callback */
-	STM32FXXX_I2C_Callback* callback;
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_I2C1_Handler, STM32FXXX_I2C2_Handler, STM32FXXX_I2C3_Handler;
 
 /*** I2C Procedure and Function Declarations ***/
@@ -69,6 +52,5 @@ STM32FXXX_I2C2_Handler* i2c2(void);
 STM32FXXX_I2C3_Handler* i2c3(void);
 
 #endif
-
 /*** EOF ***/
 

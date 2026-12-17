@@ -68,7 +68,7 @@ void rcc_start(void)
     STM32FXXX_Rcc_PLL_Select(H_Clock_Source);
 
     // Derive PLL input and parameters
-    uint32_t input = get_pllsclk();
+    uint32_t input = dev()->get->pll_source();
     uint32_t pllm = input / 1000000UL;
 
     if(pllm < 2)  pllm = 2;
@@ -114,39 +114,39 @@ static void RCC_Flash_SetLatency(uint32_t sysclk)
     else if (sysclk <= 90000000) ws = 2;
     else ws = 3;
 
-    dev()->flash->ACR = (dev()->flash->ACR & ~0x7) | ws;
-    dev()->flash->ACR |= (1 << 8) | (1 << 9);
+    dev()->core->flash->ACR = (dev()->core->flash->ACR & ~0x7) | ws;
+    dev()->core->flash->ACR |= (1 << 8) | (1 << 9);
 }
 void STM32FXXX_Rcc_PLL_CLK_Enable(void)
 {
 	volatile uint32_t rcc_time_out;
-	for( rcc_time_out = 0xFFFFFF, dev()->rcc->CR |= RCC_CR_PLLON ; !(dev()->rcc->CR & RCC_CR_PLLRDY) && rcc_time_out; rcc_time_out-- ); // PLLON: Main PLL (PLL) enable
+	for( rcc_time_out = 0xFFFFFF, dev()->core->rcc->CR |= RCC_CR_PLLON ; !(dev()->core->rcc->CR & RCC_CR_PLLRDY) && rcc_time_out; rcc_time_out-- ); // PLLON: Main PLL (PLL) enable
 }
 void STM32FXXX_Rcc_PLL_I2S_Enable(void)
 {
 	volatile uint32_t rcc_time_out;
-	for( rcc_time_out = 0xFFFFFF, dev()->rcc->CR |= RCC_CR_PLLI2SON ; !(dev()->rcc->CR & RCC_CR_PLLI2SRDY) && rcc_time_out; rcc_time_out-- ); // PLLI2SON: PLLI2S enable
+	for( rcc_time_out = 0xFFFFFF, dev()->core->rcc->CR |= RCC_CR_PLLI2SON ; !(dev()->core->rcc->CR & RCC_CR_PLLI2SRDY) && rcc_time_out; rcc_time_out-- ); // PLLI2SON: PLLI2S enable
 }
 void STM32FXXX_Rcc_PLL_SAI_Enable(void)
 {
 	volatile uint32_t rcc_time_out;
-	for( rcc_time_out = 0xFFFFFF, dev()->rcc->CR |= (1 << 28) ; !(dev()->rcc->CR & (1 << 29)) && rcc_time_out; rcc_time_out-- ); // PLLSAION: PLLSAI enable
+	for( rcc_time_out = 0xFFFFFF, dev()->core->rcc->CR |= (1 << 28) ; !(dev()->core->rcc->CR & (1 << 29)) && rcc_time_out; rcc_time_out-- ); // PLLSAION: PLLSAI enable
 }
 void STM32FXXX_Rcc_Pwr_Clock(uint8_t state)
 {
-	exe()->write_block_value(&dev()->rcc->APB1ENR, 1, RCC_APB1ENR_PWREN_Pos, state); // Power interface clock enable
+	exe()->write_block(&dev()->core->rcc->APB1ENR, 1, RCC_APB1ENR_PWREN_Pos, state); // Power interface clock enable
 }
 void STM32FXXX_Rcc_Write_Enable(void)
 {
     STM32FXXX_Rcc_Pwr_Clock(1);
 
-    dev()->pwr->CR |= PWR_CR_DBP;
+    dev()->core->pwr->CR |= PWR_CR_DBP;
 
-    while(!(dev()->pwr->CR & PWR_CR_DBP)); // Confirm state
+    while(!(dev()->core->pwr->CR & PWR_CR_DBP)); // Confirm state
 }
 void STM32FXXX_Rcc_Write_Disable(void)
 {
-	dev()->pwr->CR &= (uint32_t) ~PWR_CR_DBP; // Enable protection
+	dev()->core->pwr->CR &= (uint32_t) ~PWR_CR_DBP; // Enable protection
 }
 // RCC
 void STM32FXXX_Rcc_HEnable(uint8_t hclock)
@@ -160,11 +160,11 @@ void STM32FXXX_Rcc_HEnable(uint8_t hclock)
         switch(choice) {
             case RCC_CLK_HSI: // HSION: Internal high-speed clock enable
                 if(set) {
-                	exe()->write_field_encoded(&dev()->rcc->CR, RCC_CR_HSION_Msk, RCC_CR_HSION); // Enable HSI
+                	exe()->write_encoded(&dev()->core->rcc->CR, RCC_CR_HSION_Msk, RCC_CR_HSION); // Enable HSI
                     timeout = 1000;
                     set = 0;
                 }
-                else if(dev()->rcc->CR & RCC_CR_HSIRDY) { // Wait for HSIRDY
+                else if(dev()->core->rcc->CR & RCC_CR_HSIRDY) { // Wait for HSIRDY
                     rdy = 0;
                 }
                 else {
@@ -178,12 +178,12 @@ void STM32FXXX_Rcc_HEnable(uint8_t hclock)
 
             case RCC_CLK_HSE: // HSEON: External high-speed clock enable
                 if(set) {
-                	exe()->write_field_encoded(&dev()->rcc->CR, RCC_CR_HSEON_Msk, RCC_CR_HSEON); // Enable HSE
+                	exe()->write_encoded(&dev()->core->rcc->CR, RCC_CR_HSEON_Msk, RCC_CR_HSEON); // Enable HSE
                     timeout = 0x1FFFFF;
                     set = 0;
                 }
-                else if(dev()->rcc->CR & RCC_CR_HSERDY) { // Wait for HSERDY
-                	exe()->write_field_encoded(&dev()->rcc->CR, RCC_CR_CSSON_Msk, RCC_CR_CSSON);
+                else if(dev()->core->rcc->CR & RCC_CR_HSERDY) { // Wait for HSERDY
+                	exe()->write_encoded(&dev()->core->rcc->CR, RCC_CR_CSSON_Msk, RCC_CR_CSSON);
                     rdy = 0;
                 }
                 else {
@@ -195,7 +195,7 @@ void STM32FXXX_Rcc_HEnable(uint8_t hclock)
                 break;
 
             case 2: // HSEBYP: HSE clock bypass
-            	exe()->write_field_encoded(&dev()->rcc->CR, RCC_CR_HSEBYP_Msk, RCC_CR_HSEBYP);
+            	exe()->write_encoded(&dev()->core->rcc->CR, RCC_CR_HSEBYP_Msk, RCC_CR_HSEBYP);
                 choice = RCC_CLK_HSE; // Switch to enabling HSE
                 break;
 
@@ -210,44 +210,44 @@ void STM32FXXX_Rcc_HSelect(uint8_t hclock)
 	uint32_t timeout = 5000;
 		switch(hclock){
 			case RCC_HCLK_HSI: // HSI selected as system clock
-				exe()->write_block_value(&dev()->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 0);
+				exe()->write_block(&dev()->core->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 0);
 				break;
 
 			case RCC_HCLK_HSE: // HSE oscillator selected as system clock
-				exe()->write_block_value(&dev()->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 1);
+				exe()->write_block(&dev()->core->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 1);
 				break;
 
 			case RCC_HCLK_PLL:
-					exe()->write_block_value(&dev()->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 2);
+					exe()->write_block(&dev()->core->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 2);
 				break;
 
 			default:
-				exe()->write_block_value(&dev()->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 0);
+				exe()->write_block(&dev()->core->rcc->CFGR, 2, RCC_CFGR_SW_Pos, 0);
 				hclock = RCC_HCLK_HSI;
 				break;
 		}
-	while((exe()->get_field_value(dev()->rcc->CFGR, RCC_CFGR_SWS_Msk, RCC_CFGR_SWS_Pos) != hclock) && timeout){timeout--;}
+	while((exe()->get_field(dev()->core->rcc->CFGR, RCC_CFGR_SWS_Msk, RCC_CFGR_SWS_Pos) != hclock) && timeout){timeout--;}
 }
 uint8_t STM32FXXX_Rcc_PLL_Select(uint8_t hclock)
 { // This bit can be written only when PLL and PLLI2S are disabled
-	exe()->write_block_value(&dev()->rcc->CR, 1, RCC_CR_PLLON_Pos, 0);
-	while(exe()->get_block_value(dev()->rcc->CR, 1, RCC_CR_PLLRDY_Pos));
+	exe()->write_block(&dev()->core->rcc->CR, 1, RCC_CR_PLLON_Pos, 0);
+	while(exe()->get_block(dev()->core->rcc->CR, 1, RCC_CR_PLLRDY_Pos));
 
-	exe()->write_block_value(&dev()->rcc->CR, 1, RCC_CR_PLLI2SON_Pos, 0);
-	while(exe()->get_block_value(dev()->rcc->CR, 1, RCC_CR_PLLI2SRDY_Pos));
+	exe()->write_block(&dev()->core->rcc->CR, 1, RCC_CR_PLLI2SON_Pos, 0);
+	while(exe()->get_block(dev()->core->rcc->CR, 1, RCC_CR_PLLI2SRDY_Pos));
 
 	switch(hclock){
 		case RCC_CLK_HSI: // HSI
-			exe()->write_block_value(&dev()->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos, 0);
+			exe()->write_block(&dev()->core->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos, 0);
 		break;
 		case RCC_CLK_HSE: // HSE
-			exe()->write_block_value(&dev()->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos, 1);
+			exe()->write_block(&dev()->core->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos, 1);
 		break;
 		default: // HSI
-			exe()->write_block_value(&dev()->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos, 0);
+			exe()->write_block(&dev()->core->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos, 0);
 		break;
 	}
-	return exe()->get_block_value(dev()->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos);
+	return exe()->get_block(dev()->core->rcc->PLLCFGR, 1, RCC_PLLCFGR_PLLSRC_Pos);
 }
 void STM32FXXX_Rcc_LEnable(uint8_t lclock)
 {
@@ -263,11 +263,11 @@ void STM32FXXX_Rcc_LEnable(uint8_t lclock)
             case RCC_CLK_LSI: // LSION: Internal low-speed oscillator enable
                 if(set)
                 {
-                    dev()->rcc->CSR |= RCC_CSR_LSION; // Enable LSI
+                    dev()->core->rcc->CSR |= RCC_CSR_LSION; // Enable LSI
                     timeout = 0xFFFFF;
                     set = 0;
                 }
-                else if(dev()->rcc->CSR & RCC_CSR_LSIRDY) // Wait for LSIRDY
+                else if(dev()->core->rcc->CSR & RCC_CSR_LSIRDY) // Wait for LSIRDY
                 {
                     rdy = 0; // LSI ready
                 }
@@ -283,12 +283,12 @@ void STM32FXXX_Rcc_LEnable(uint8_t lclock)
                 if(set)
                 {
                     STM32FXXX_Rcc_Write_Enable();
-                    dev()->rcc->BDCR |= RCC_BDCR_LSEON; // Enable LSE
+                    dev()->core->rcc->BDCR |= RCC_BDCR_LSEON; // Enable LSE
                     STM32FXXX_Rcc_Write_Disable();
                     timeout = 0xFFFFF;
                     set = 0;
                 }
-                else if(dev()->rcc->BDCR & RCC_BDCR_LSERDY) // Wait for LSERDY
+                else if(dev()->core->rcc->BDCR & RCC_BDCR_LSERDY) // Wait for LSERDY
                 {
                     rdy = 0; // LSE ready
                 }
@@ -302,7 +302,7 @@ void STM32FXXX_Rcc_LEnable(uint8_t lclock)
 
             case RCC_CLK_LSEBYP: // LSEBYP: External low-speed oscillator bypass
                 STM32FXXX_Rcc_Write_Enable();
-                dev()->rcc->BDCR |= RCC_BDCR_LSEBYP; // Enable LSE bypass
+                dev()->core->rcc->BDCR |= RCC_BDCR_LSEBYP; // Enable LSE bypass
                 STM32FXXX_Rcc_Write_Disable();
                 choice = RCC_CLK_LSE; // Switch to enabling LSE
                 break;
@@ -320,19 +320,19 @@ void STM32FXXX_Rcc_LSelect(uint8_t lclock)
 	switch(lclock)
 	{
 		case RTC_CLK_LSE: // LSE oscillator clock used as the RTC clock
-			exe()->write_block_value(&dev()->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 1);
+			exe()->write_block(&dev()->core->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 1);
 			break;
 
 		case RTC_CLK_LSI: // LSI oscillator clock used as the RTC clock
-			exe()->write_block_value(&dev()->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 2);
+			exe()->write_block(&dev()->core->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 2);
 			break;
 
 		case RTC_CLK_HSE: // HSE oscillator clock divided by a programmable prescaler
-			exe()->write_block_value(&dev()->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 3);
+			exe()->write_block(&dev()->core->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 3);
 			break;
 
 		default: // Default to LSE oscillator clock
-			exe()->write_block_value(&dev()->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 1);
+			exe()->write_block(&dev()->core->rcc->BDCR, 2, RCC_BDCR_RTCSEL_Pos, 1);
 			break;
 	}
 
@@ -342,19 +342,19 @@ void _STM32FXXX_ppre2(uint8_t ppre2)
 {
 	switch(ppre2){ // 13
 		case 2:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 4);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 4);
 		break;
 		case 4:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 5);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 5);
 		break;
 		case 8:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 6);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 6);
 		break;
 		case 16:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 7);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 7);
 		break;
 		default:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 0);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE2_Pos, 0);
 		break;
 	}
 }
@@ -362,19 +362,19 @@ void _STM32FXXX_ppre1(uint8_t ppre1)
 {
 	switch(ppre1){ // 10
 		case 2:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 4);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 4);
 		break;
 		case 4:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 5);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 5);
 		break;
 		case 8:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 6);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 6);
 		break;
 		case 16:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 7);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 7);
 		break;
 		default:
-			exe()->write_block_value(&dev()->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 0);
+			exe()->write_block(&dev()->core->rcc->CFGR, 3, RCC_CFGR_PPRE1_Pos, 0);
 		break;
 	}
 }
@@ -382,37 +382,37 @@ void _STM32FXXX_ahbpre(uint16_t ahbpre)
 {
 	switch(ahbpre){ // 4
 		case 2:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 8);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 8);
 		break;
 		case 4:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 9);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 9);
 		break;
 		case 8:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 10);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 10);
 		break;
 		case 16:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 11);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 11);
 		break;
 		case 64:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 12);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 12);
 		break;
 		case 128:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 13);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 13);
 		break;
 		case 256:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 14);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 14);
 			break;
 		case 512:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 15);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 15);
 			break;
 		default:
-			exe()->write_block_value(&dev()->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 0);
+			exe()->write_block(&dev()->core->rcc->CFGR, 4, RCC_CFGR_HPRE_Pos, 0);
 		break;
 	}
 }
 void STM32FXXX_Prescaler(uint16_t ahbpre, uint8_t ppre1, uint8_t ppre2, uint8_t rtcpre)
 {
-	exe()->write_block_value(&dev()->rcc->CFGR, 5, RCC_CFGR_RTCPRE_Pos, rtcpre);
+	exe()->write_block(&dev()->core->rcc->CFGR, 5, RCC_CFGR_RTCPRE_Pos, rtcpre);
 
 	_STM32FXXX_ppre2(ppre2);
 
@@ -424,19 +424,19 @@ void _STM32FXXX_pllp(uint8_t pllp)
 {
 	switch(pllp){
 			case 2:
-				exe()->write_block_value(&dev()->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,0);
+				exe()->write_block(&dev()->core->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,0);
 			break;
 			case 4:
-				exe()->write_block_value(&dev()->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,1);
+				exe()->write_block(&dev()->core->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,1);
 			break;
 			case 6:
-				exe()->write_block_value(&dev()->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,2);
+				exe()->write_block(&dev()->core->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,2);
 			break;
 			case 8:
-				exe()->write_block_value(&dev()->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,3);
+				exe()->write_block(&dev()->core->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,3);
 			break;
 			default: // 2
-				exe()->write_block_value(&dev()->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,0);
+				exe()->write_block(&dev()->core->rcc->PLLCFGR,2,RCC_PLLCFGR_PLLP_Pos,0);
 			break;
 		}
 }
@@ -444,21 +444,21 @@ void _STM32FXXX_pllp(uint8_t pllp)
 void STM32FXXX_PLL_Division(uint8_t pllm, uint16_t plln, uint8_t pllp, uint8_t pllq)
 {
 	// disable PLL
-	exe()->write_block_value(&dev()->rcc->CR, 1, RCC_CR_PLLON_Pos, 0);
-	while (exe()->get_block_value(dev()->rcc->CR, 1, RCC_CR_PLLRDY_Pos));
+	exe()->write_block(&dev()->core->rcc->CR, 1, RCC_CR_PLLON_Pos, 0);
+	while (exe()->get_block(dev()->core->rcc->CR, 1, RCC_CR_PLLRDY_Pos));
 
-	exe()->write_block_value(&dev()->rcc->PLLCFGR,4,RCC_PLLCFGR_PLLQ_Pos,pllq);
+	exe()->write_block(&dev()->core->rcc->PLLCFGR,4,RCC_PLLCFGR_PLLQ_Pos,pllq);
 
 	_STM32FXXX_pllp(pllp);
 
-	exe()->write_block_value(&dev()->rcc->PLLCFGR,9,RCC_PLLCFGR_PLLN_Pos,plln);
-	exe()->write_block_value(&dev()->rcc->PLLCFGR,6,RCC_PLLCFGR_PLLM_Pos,pllm);
+	exe()->write_block(&dev()->core->rcc->PLLCFGR,9,RCC_PLLCFGR_PLLN_Pos,plln);
+	exe()->write_block(&dev()->core->rcc->PLLCFGR,6,RCC_PLLCFGR_PLLM_Pos,pllm);
 }
 /*** RCC Bit Mapping Definition ***/
 /*** Other ***/
 void STM32FXXX_RCC_nvic(uint8_t state)
 {
-	if(state){ exe()->write_bit_block_value(dev()->core->nvic->ISER, 1, RCC_IRQn, 1); } else{ exe()->write_bit_block_value(dev()->core->nvic->ICER, 1, RCC_IRQn, 1); }
+	if(state){ exe()->write_bit_block(dev()->core->nvic->ISER, 1, RCC_IRQn, 1); } else{ exe()->write_bit_block(dev()->core->nvic->ICER, 1, RCC_IRQn, 1); }
 }
 /*** Extended ***/
 static STM32FXXX_RCC_PLL stm32fxxx_rcc_pll_setup = {
@@ -485,24 +485,9 @@ static STM32FXXX_RCC_HANDLER stm32fxxx_rcc_setup = {
 	.hselect = STM32FXXX_Rcc_HSelect,
 	.lenable = STM32FXXX_Rcc_LEnable,
 	.lselect = STM32FXXX_Rcc_LSelect,
-	/*** NVIC ***/
-	.nvic = STM32FXXX_RCC_nvic,
-	/*** Device ***/
-	//.dev = dev
 };
 
 STM32FXXX_RCC_HANDLER* rcc(void){ return &stm32fxxx_rcc_setup; };
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 
 /*** EOF ***/
 

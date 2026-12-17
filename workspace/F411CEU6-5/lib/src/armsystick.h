@@ -19,6 +19,5 @@ void _delay_10us(uint32_t dez_us);
 void _delay_ms(uint32_t ms);
 
 #endif
-
 /*** EOF ***/
 

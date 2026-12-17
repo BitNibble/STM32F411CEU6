@@ -101,6 +101,5 @@ uint16_t _pad_width8(uint16_t width);
 uint16_t _glyph_size_bytes(uint16_t width, uint16_t height);
 
 #endif
-
 /*** EOF ***/
 

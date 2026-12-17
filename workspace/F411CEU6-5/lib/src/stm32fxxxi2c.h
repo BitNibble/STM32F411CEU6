@@ -52,6 +52,5 @@ STM32FXXX_I2C2_Handler* i2c2(void);
 STM32FXXX_I2C3_Handler* i2c3(void);
 
 #endif
-
 /*** EOF ***/
 

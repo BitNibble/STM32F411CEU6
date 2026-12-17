@@ -103,16 +103,6 @@ typedef const struct
 	STM32FXXX_FLASH_optcr* optcr;
 	void (*keyr)(uint32_t);
 	void (*optkeyr)(uint32_t);
-	/*** Clock and Nvic ***/
-	void (*nvic)(uint8_t state);
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_FLASH_Handler;
 
 STM32FXXX_FLASH_Handler* flash(void);
@@ -121,17 +111,5 @@ STM32FXXX_FLASH_Handler* flash(void);
 void FLASH_IRQHandler(void);
 
 #endif
-
 /*** EOF ***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 

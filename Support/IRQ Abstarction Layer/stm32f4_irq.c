@@ -200,24 +200,32 @@ __attribute__((weak)) void spi5_ovr_callback(void)    {}
 __attribute__((weak)) void spi5_modf_callback(void)   {}
 __attribute__((weak)) void spi5_crcerr_callback(void) {}
 __attribute__((weak)) void spi5_fre_callback(void)    {}
+
 static irq_dma_stream_t dma1_s0 = {0}, dma1_s1 = {0}, dma1_s2 = {0}, dma1_s3 = {0};
 static irq_dma_stream_t dma1_s4 = {0}, dma1_s5 = {0}, dma1_s6 = {0}, dma1_s7 = {0};
 static irq_dma_stream_t dma2_s0 = {0}, dma2_s1 = {0}, dma2_s2 = {0}, dma2_s3 = {0};
 static irq_dma_stream_t dma2_s4 = {0}, dma2_s5 = {0}, dma2_s6 = {0}, dma2_s7 = {0};
+
 static irq_dma_controller_t irq_dma1 = {
 	&dma1_s0, &dma1_s1, &dma1_s2, &dma1_s3, &dma1_s4, &dma1_s5, &dma1_s6, &dma1_s7
 };
 static irq_dma_controller_t irq_dma2 = {
 	&dma2_s0, &dma2_s1, &dma2_s2, &dma2_s3, &dma2_s4, &dma2_s5, &dma2_s6, &dma2_s7
 };
+
 static irq_dma_t dma = { &irq_dma1, &irq_dma2 };
+
 static irq_adc_event_t irq_adc1 = {0};
+
 static irq_adc_t adc = { &irq_adc1 };
+
 __attribute__((weak)) void adc1_eoc_callback(void)     {}
 __attribute__((weak)) void adc1_jeoc_callback(void)    {}
 __attribute__((weak)) void adc1_awd_callback(void)     {}
 __attribute__((weak)) void adc1_overrun_callback(void) {}
+
 static irq_exti_t exti = {0};
+
 __attribute__((weak)) void exti_line0_callback(void)     {}
 __attribute__((weak)) void exti_line1_callback(void)     {}
 __attribute__((weak)) void exti_line2_callback(void)     {}
@@ -234,7 +242,6 @@ __attribute__((weak)) void rtc_wakeup_callback(void)    {}
 __attribute__((weak)) void rtc_timestamp_callback(void) {}
 __attribute__((weak)) void rtc_tamper_callback(void)    {}
 
-
 static IRQ_Handle irq_root =
 {
 	&tim, &uart, &i2c, &spi, &dma, &adc, &exti, &rtc
@@ -243,9 +250,11 @@ IRQ_Handle *irq(void)
 {
 	return &irq_root;
 }
+
 /*-------------------------------------------------------------
 HARDWARE IRQ HANDLERS (STM32F411)
 -------------------------------------------------------------*/
+
 void TIM1_BRK_TIM9_IRQHandler(void)
 {
 	uint32_t sr = TIM1->SR, dier = TIM1->DIER;
@@ -345,6 +354,7 @@ void TIM1_CC_IRQHandler(void)
 		else tim1_cc4_callback();
 	}
 }
+
 static inline void dispatch_gp_tim(TIM_TypeDef *TIMx, irq_tim2to5_event_t *evt,
 void (*u_cb)(void), void (*c1_cb)(void), void (*c2_cb)(void), void (*c3_cb)(void), void (*c4_cb)(void))
 {
@@ -370,10 +380,12 @@ void (*u_cb)(void), void (*c1_cb)(void), void (*c2_cb)(void), void (*c3_cb)(void
 		if (evt->cc4) evt->cc4(); else c4_cb();
 	}
 }
+
 void TIM2_IRQHandler(void) { dispatch_gp_tim(TIM2, irq()->timer->tim2, tim2_u_callback, tim2_cc1_callback, tim2_cc2_callback, tim2_cc3_callback, tim2_cc4_callback); }
 void TIM3_IRQHandler(void) { dispatch_gp_tim(TIM3, irq()->timer->tim3, tim3_u_callback, tim3_cc1_callback, tim3_cc2_callback, tim3_cc3_callback, tim3_cc4_callback); }
 void TIM4_IRQHandler(void) { dispatch_gp_tim(TIM4, irq()->timer->tim4, tim4_u_callback, tim4_cc1_callback, tim4_cc2_callback, tim4_cc3_callback, tim4_cc4_callback); }
 void TIM5_IRQHandler(void) { dispatch_gp_tim(TIM5, irq()->timer->tim5, tim5_u_callback, tim5_cc1_callback, tim5_cc2_callback, tim5_cc3_callback, tim5_cc4_callback); }
+
 static inline void dispatch_usart(USART_TypeDef *USARTx, irq_usart_event_t *evt,
 void (*pe)(void), void (*fe)(void), void (*ne)(void), void (*ore)(void),
 void (*idle)(void), void (*rxne)(void), void (*txe)(void), void (*tc)(void),
@@ -419,6 +431,7 @@ void (*cts)(void), void (*lbd)(void))
 		if (evt->lbd) evt->lbd(); else lbd();
 	}
 }
+
 void USART1_IRQHandler(void) {
 	dispatch_usart(USART1, irq()->uart->usart1, usart1_pe_callback, usart1_fe_callback, usart1_ne_callback,
 	usart1_ore_callback, usart1_idle_callback, usart1_rxne_callback, usart1_txe_callback, usart1_tc_callback,
@@ -434,6 +447,7 @@ void USART6_IRQHandler(void) {
 	usart6_ore_callback, usart6_idle_callback, usart6_rxne_callback, usart6_txe_callback, usart6_tc_callback,
 	usart6_cts_callback, usart6_lbd_callback);
 }
+
 static inline void dispatch_spi(SPI_TypeDef *SPIx, irq_spi_event_t *evt,
 void (*rxne)(void), void (*txe)(void), void (*ovr)(void), void (*modf)(void), void (*crc)(void), void (*fre)(void))
 {
@@ -461,11 +475,13 @@ void (*rxne)(void), void (*txe)(void), void (*ovr)(void), void (*modf)(void), vo
 		if (evt->fre) evt->fre(); else fre();
 	}
 }
+
 void SPI1_IRQHandler(void) { dispatch_spi(SPI1, irq()->spi->spi1, spi1_rxne_callback, spi1_txe_callback, spi1_ovr_callback, spi1_modf_callback, spi1_crcerr_callback, spi1_fre_callback); }
 void SPI2_IRQHandler(void) { dispatch_spi(SPI2, irq()->spi->spi2, spi2_rxne_callback, spi2_txe_callback, spi2_ovr_callback, spi2_modf_callback, spi2_crcerr_callback, spi2_fre_callback); }
 void SPI3_IRQHandler(void) { dispatch_spi(SPI3, irq()->spi->spi3, spi3_rxne_callback, spi3_txe_callback, spi3_ovr_callback, spi3_modf_callback, spi3_crcerr_callback, spi3_fre_callback); }
 void SPI4_IRQHandler(void) { dispatch_spi(SPI4, irq()->spi->spi4, spi4_rxne_callback, spi4_txe_callback, spi4_ovr_callback, spi4_modf_callback, spi4_crcerr_callback, spi4_fre_callback); }
 void SPI5_IRQHandler(void) { dispatch_spi(SPI5, irq()->spi->spi5, spi5_rxne_callback, spi5_txe_callback, spi5_ovr_callback, spi5_modf_callback, spi5_crcerr_callback, spi5_fre_callback); }
+
 void ADC_IRQHandler(void)
 {
 	uint32_t sr = ADC1->SR, cr1 = ADC1->CR1;
@@ -486,6 +502,7 @@ void ADC_IRQHandler(void)
 		if (irq()->adc->adc1->overrun) irq()->adc->adc1->overrun(); else adc1_overrun_callback();
 	}
 }
+
 void EXTI0_IRQHandler(void) {
 	if ((EXTI->PR & EXTI_PR_PR0) && (EXTI->IMR & EXTI_IMR_MR0)) {
 		EXTI->PR = EXTI_PR_PR0;
@@ -791,6 +808,7 @@ void (*tc)(void), void (*ht)(void), void (*te)(void), void (*dme)(void), void (*
 		if (evt->fe) evt->fe(); else fe();
 	}
 }
+
 /* DMA1 Streams */
 void DMA1_Stream0_IRQHandler(void) {
 	dispatch_dma_stream(&DMA1->LISR, &DMA1->LIFCR, 0U, DMA1_Stream0, irq()->dma->dma1->stream0,
@@ -857,6 +875,7 @@ void DMA2_Stream7_IRQHandler(void) {
 	dispatch_dma_stream(&DMA2->HISR, &DMA2->HIFCR, 22U, DMA2_Stream7, irq()->dma->dma2->stream7,
 	dma2_stream7_tc_callback, dma2_stream7_ht_callback, dma2_stream7_te_callback, dma2_stream7_dme_callback, dma2_stream7_fe_callback);
 }
+
 /*-------------------------------------------------------------
 RTC IRQ HANDLERS (STM32F411)
 -------------------------------------------------------------*/

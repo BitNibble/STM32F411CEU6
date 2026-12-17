@@ -9,43 +9,18 @@ Date:     24022024
 	#define _STM32FXXXUSART1_H_
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#else
-//	void* dev(void){ return NULL; }
-//#endif
+#include "stm32f411ceu6.h"
 /*** Define and Macros ***/
 #define USART1_RX_BUFFER_SIZE 2049
 #define USART1_TX_BUFFER_SIZE 2049
-/*** USART 1 Callback TypeDef ***/
-typedef struct {
-	void (*cts)(void);
-	void (*lbd)(void);
-	void (*txe)(void);
-	void (*tc)(void);
-	void (*rxne)(void);
-	void (*idle)(void);
-	void (*ore)(void);
-	void (*ne)(void);
-	void (*fe)(void);
-	void (*pe)(void);
-}STM32FXXX_USART1_CallBack;
 /*** USART 1 Handler TypeDef ***/
 typedef const struct {
 	char* rxbuff;
 	char* txbuff;
-	/*** Callback ***/
-	STM32FXXX_USART1_CallBack* callback;
-	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
-	void (*nvic)(uint8_t state);
-	/*** Other ***/
 	void (*inic)(void);
 	void (*wordlength)(uint8_t wordlength);
 	//void (*stopbits)(double stopbits);
-	void (*stopbits)(USART_StopBits_t stop);
+	void (*stopbits)(uint8_t stop);
 	void (*samplingmode)(uint8_t samplingmode, uint32_t baudrate);
 	uint32_t (*is_tx_complete)( void );
 	uint32_t (*is_rx_idle)( void );
@@ -69,17 +44,5 @@ typedef const struct {
 STM32FXXX_USART1_Handler*  usart1(void);
 
 #endif
-
 /*** EOF ***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 

@@ -30,17 +30,5 @@ typedef const struct
 STM32FXXX_ADC1_Handler* adc1(void);
 
 #endif
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
-
 /*** EOF ***/
 

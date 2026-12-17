@@ -32,6 +32,5 @@ typedef const struct {
 GPIO_Handle* gpio(void);
 
 #endif
-
 /*** EOF ***/
 

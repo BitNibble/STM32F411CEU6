@@ -48,17 +48,5 @@ typedef struct znpid ZNPID_Handler;
 ZNPID_Handler ZNPIDenable(void);
 
 #endif
-
 /***EOF***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 

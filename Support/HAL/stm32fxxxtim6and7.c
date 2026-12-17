@@ -27,15 +27,9 @@ void TIM6_start(void){ exe()->write_field_value(&TIM6->CR1, TIM_CR1_CEN_Msk, TIM
 void TIM6_stop(void){ exe()->write_field_value(&TIM6->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos, 0); }
 
 /*** TIM6 INIC Procedure & Function Definition ***/
-static tim6and7_callback tim6_callback_setup = {0};
-
 static STM32FXXX_TIM6_Handler stm32fxxx_tim6_setup = {
-	.clock = TIM6_Clock,
-	.nvic = TIM6_Nvic,
 	.start = TIM6_start,
 	.stop = TIM6_stop,
-	.callback = &tim6_callback_setup,
-	.dev = dev
 };
 
 STM32FXXX_TIM6_Handler* tim6(void){ return (STM32FXXX_TIM6_Handler*) &stm32fxxx_tim6_setup;}
@@ -55,15 +49,9 @@ void TIM7_start(void){ exe()->write_field_value(&TIM7->CR1, TIM_CR1_CEN_Msk, TIM
 void TIM7_stop(void){ exe()->write_field_value(&TIM7->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos, 0); }
 
 /*** TIM7 INIC Procedure & Function Definition ***/
-static tim6and7_callback tim7_callback_setup = {0};
-
 static STM32FXXX_TIM7_Handler stm32fxxx_tim7_setup = {
-	.clock = TIM7_Clock,
-	.nvic = TIM7_Nvic,
 	.start = TIM7_start,
 	.stop = TIM7_stop,
-	.callback = &tim7_callback_setup,
-	.dev = dev
 };
 
 STM32FXXX_TIM7_Handler* tim7(void){ return (STM32FXXX_TIM7_Handler*) &stm32fxxx_tim7_setup;}
@@ -71,15 +59,4 @@ STM32FXXX_TIM7_Handler* tim7(void){ return (STM32FXXX_TIM7_Handler*) &stm32fxxx_
 #endif
 
 /*** EOF ***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 

@@ -96,17 +96,5 @@ void EXTI9_5_IRQHandler(void);
 void EXTI15_10_IRQHandler(void);
 
 #endif
-
 /*** EOF ***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 

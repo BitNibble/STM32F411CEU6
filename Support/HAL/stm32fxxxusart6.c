@@ -19,6 +19,15 @@ volatile uint16_t usart6_rx_index = 0;
 static char usart6_tx_buffer[USART6_TX_BUFFER_SIZE + 1] = {0};
 volatile uint16_t usart6_tx_index = 0;
 static uint8_t usart6_flag = 0;
+
+void USART6_CallBack_CTS(void);
+void USART6_CallBack_LBD(void);
+void USART6_CallBack_TXE(void);
+void USART6_CallBack_TC(void);
+void USART6_CallBack_RXNE(void);
+void USART6_CallBack_IDLE(void);
+void USART6_CallBack_ORE(void);
+
 /*** USART Procedure & Function Definition ***/
 /*** USART6 ***/
 void USART6_Clock( uint8_t state )
@@ -27,7 +36,7 @@ void USART6_Clock( uint8_t state )
 }
 void USART6_Nvic( uint8_t state )
 {
-	if(state){ exe()->write_bit_block_value(NVIC->ISER, 1, USART6_IRQn, 1); }else{ exe()->write_bit_block_value(NVIC->ICER, 1, USART6_IRQn, 1); }
+	if(state){ exe()->write_bit_block(NVIC->ISER, 1, USART6_IRQn, 1); }else{ exe()->write_bit_block(NVIC->ICER, 1, USART6_IRQn, 1); }
 }
 void USART6_WordLength(uint8_t wordlength) {
     // Clear the M bit to reset word length
@@ -63,7 +72,7 @@ void USART6_SamplingMode(uint8_t samplingmode, uint32_t baudrate)
     }
 
     // 2) Select proper peripheral clock
-    uint32_t pclk = get_pclk2();
+    uint32_t pclk = dev()->get->pclk2();
     //if (usart == USART1 || usart == USART6)
         //pclk = get_pclk2();
     //else
@@ -295,25 +304,7 @@ void USART6_CallBack_ORE(void){
 	// Handle overrun error (e.g., discard data)
 }
 
-/*** USART6 INIC Procedure & Function Definition ***/
-static STM32FXXX_USART6_CallBack USART6_callback_setup = {
-		.cts = USART6_CallBack_CTS,
-		.lbd = USART6_CallBack_LBD,
-		.txe = USART6_CallBack_TXE,
-		.tc = USART6_CallBack_TC,
-		.rxne = USART6_CallBack_RXNE,
-		.idle = USART6_CallBack_IDLE,
-		.ore = USART6_CallBack_ORE,
-		.ne = NULL,
-		.fe = NULL,
-		.pe = NULL
-};
-
 static STM32FXXX_USART6_Handler stm32fxxx_usart6_setup = {
-	// V-table
-	.clock = USART6_Clock,
-	.nvic = USART6_Nvic,
-	// Config
 	.wordlength = USART6_WordLength,
 	.stopbits = USART6_StopBits,
 	.samplingmode = USART6_SamplingMode,
@@ -337,73 +328,9 @@ static STM32FXXX_USART6_Handler stm32fxxx_usart6_setup = {
 	.txbuff = usart6_tx_buffer,
 	.start = USART6_start,
 	.stop = USART6_stop,
-	// Callback
-	.callback = &USART6_callback_setup,
-	.dev = dev
 };
 
 STM32FXXX_USART6_Handler*  usart6(void){ return (STM32FXXX_USART6_Handler*) &stm32fxxx_usart6_setup; }
-
-/*** Interrupt handler for USART6 ***/
-void USART6_IRQHandler(void) {
-	STM32FXXX_USART6_CallBack* cb = &USART6_callback_setup;
-	// Check for CTS flag (if hardware flow control is enabled)
-	if (is_USART6_SR_CTS()) {
-		if(cb->cts){ cb->cts(); }
-	}
-	// Check for LIN Break Detection (if LIN mode is enabled)
-	if (is_USART6_SR_LBD()) {
-		if(cb->lbd){ cb->lbd(); }
-	}
-
-	if(is_USART6_CR1_TXEIE()) {
-		if(is_USART6_SR_TXE()) {
-			if(cb->txe){ cb->txe(); }
-		}
-	}
-
-	if(is_USART6_CR1_TCIE()) {
-		// Check if the TC (Transmission Complete) flag is set
-		if (is_USART6_SR_TC()) {
-			if(cb->tc){ cb->tc(); }
-		}
-	}
-
-	if(is_USART6_SR_RXNE()) {
-		if(cb->rxne){ cb->rxne(); }
-	}
-    // Check for IDLE line detection
-    if (is_USART6_SR_IDLE()) {
-        if(cb->idle){ cb->idle(); }
-    }
-    // Error handling (Overrun, Noise, Framing, Parity)
-    if (is_USART6_SR_ORE()) {
-    	if(cb->ore){ cb->ore(); }
-    }
-    if (is_USART6_SR_NE()) {
-    	// Noise error: Handle noise (e.g., log or recover from error)
-    	USART6->SR &= ~USART_SR_NE;
-    	if (cb->ne) { cb->ne(); }
-    }
-    if (is_USART6_SR_FE()) {
-    	// Framing error: Handle framing issues (e.g., re-sync communication)
-    	USART6->SR &= ~USART_SR_FE;
-    	if (cb->fe) { cb->fe(); }
-    }
-    if (is_USART6_SR_PE()) {
-    	// Parity error: Handle parity mismatch (e.g., request retransmission)
-    	USART6->SR &= ~USART_SR_PE;
-    	if (cb->pe) { cb->pe(); }
-    }
-    // Optionally reset USART or take corrective action based on error type
-	/***/
-    // Wakeup from STOP mode (if enabled and used)
-    //if (sr & USART_SR_WU) {
-        // Clear wakeup flag by writing a 0
-        //USART6->SR &= ~USART_SR_WU;
-        // Handle wakeup event (e.g., resume communication)
-    //}
-}
 
 /*** EOF ***/
 

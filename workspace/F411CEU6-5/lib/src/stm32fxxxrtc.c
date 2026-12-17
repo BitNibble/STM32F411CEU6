@@ -782,14 +782,3 @@ const char* WeekDay_String(uint8_t weekday_n) {
 
 /*** EOF ***/
 
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
-

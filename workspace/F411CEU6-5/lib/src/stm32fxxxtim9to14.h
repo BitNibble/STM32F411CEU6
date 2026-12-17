@@ -32,8 +32,5 @@ STM32FXXX_TIM13_Handler* tim13(void);
 STM32FXXX_TIM14_Handler* tim14(void);
 
 #endif
-
 /*** EOF ***/
-
-
 

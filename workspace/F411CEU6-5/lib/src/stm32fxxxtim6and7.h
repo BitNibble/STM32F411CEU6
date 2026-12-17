@@ -24,17 +24,5 @@ STM32FXXX_TIM6_Handler* tim6(void);
 STM32FXXX_TIM7_Handler* tim7(void);
 
 #endif
-
 /*** EOF ***/
-
-/******
-1º Sequence
-2º Scope
-	- Library Scope
-	- File Scope
-	- Function Scope
-	- Precedence Scope
-3º Pointer and Variable
-4º Casting
-******/
 
