@@ -12,8 +12,8 @@ Hardware: STM32F411CEU6
 #include "stm32f4_irq.h"
 
 /****************************************/
-/*******   1 -> HSI    2->HSE   *********/
-#define H_Clock_Source 2
+/*******   0 -> HSI    1->HSE   *********/
+#define H_Clock_Source 1
 /****   PLL ON -> 1    PLL OFF = 0   ****/
 #define PLL_ON_OFF 1
 /****************************************/

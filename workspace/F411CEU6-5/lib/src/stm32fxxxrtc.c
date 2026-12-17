@@ -591,8 +591,8 @@ void RTC_Write_disable(void)
 }
 void RTC_Reg_unlock(void)
 {
-	RTC->WPR |= RTC_KEY1;
-	RTC->WPR |= RTC_KEY2;
+	RTC->WPR = RTC_KEY1;
+	RTC->WPR = RTC_KEY2;
 }
 void RTC_Reg_write(volatile uint32_t* rtc_reg, uint32_t value) {
     // Check if the register pointer is valid
@@ -693,6 +693,44 @@ void RTC_L_enable(unsigned int lclock) {
             lclock = 1; // Fall back to LSEON
         } else {
             lclock = 0; // Default to LSION
+        }
+    }
+}
+void RTC_L_enable_V2(unsigned int lclock) {
+    if (lclock > 2) {
+        return;
+    }
+
+    if (lclock == 2) {
+        RTC_Write_enable();
+        RCC->BDCR |= RCC_BDCR_LSEBYP;
+        RTC_Write_disable();
+        lclock = 1;
+    }
+
+    if (lclock == 1) { // Try LSE with timeout
+        RTC_Write_enable();
+        RCC->BDCR |= RCC_BDCR_LSEON;
+        RTC_Write_disable();
+
+        volatile uint32_t timeout = 5000000UL; // ~200-300 ms at 100 MHz
+        while (!(RCC->BDCR & RCC_BDCR_LSERDY) && timeout) {
+            timeout--;
+        }
+        if (RCC->BDCR & RCC_BDCR_LSERDY) {
+            return; // LSE ready
+        }
+        lclock = 0; // Fallback to LSI if LSE failed/stalled
+    }
+
+    if (lclock == 0) { // Internal LSI
+        RTC_Write_enable();
+        RCC->CSR |= RCC_CSR_LSION;
+        RTC_Write_disable();
+
+        volatile uint32_t timeout = 1000000UL;
+        while (!(RCC->CSR & RCC_CSR_LSIRDY) && timeout) {
+            timeout--;
         }
     }
 }

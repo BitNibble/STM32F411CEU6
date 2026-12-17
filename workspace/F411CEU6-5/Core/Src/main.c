@@ -67,6 +67,9 @@ int main(void) {
     uint8_t skip_0 = 0;
 
     ST7789_Handle lcd1 = st7789_enable(dev()->spi->spi1, 2, 3, 4, NULL);
+
+    //rtc()->inic();
+
     gpio()->moder(GPIOC, 1, 13);
     gpio()->moder(GPIOA, 0, 0);
     gpio()->pupd(GPIOA, 1, 0);
