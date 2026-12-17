@@ -37,7 +37,6 @@ void SRAM_Access(void)
 /*** INIC Procedure & Function Definition ***/
 static STM32FXXX_SRAM_Handler stm32fxxx_sram_setup = {
 	.access = SRAM_Access,
-	.dev = dev
 };
 
 STM32FXXX_SRAM_Handler* sram(void){ return (STM32FXXX_SRAM_Handler*) &stm32fxxx_sram_setup; }

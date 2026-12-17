@@ -28,12 +28,12 @@ static volatile uint16_t ADC1_Injected_Channel[19] = {0};
 /*** ADC1 ***/
 void ADC1_Clock(uint8_t state)
 {
-	if(state){ exe()->write_field_value(&RCC->APB2ENR , RCC_APB2ENR_ADC1EN_Msk, RCC_APB2ENR_ADC1EN_Pos,1); }
-	else{ exe()->write_field_value(&RCC->APB2ENR , RCC_APB2ENR_ADC1EN_Msk, RCC_APB2ENR_ADC1EN_Pos,0); }
+	if(state){ exe()->write_field(&RCC->APB2ENR , RCC_APB2ENR_ADC1EN_Msk, RCC_APB2ENR_ADC1EN_Pos,1); }
+	else{ exe()->write_field(&RCC->APB2ENR , RCC_APB2ENR_ADC1EN_Msk, RCC_APB2ENR_ADC1EN_Pos,0); }
 
 }
 void ADC1_Nvic(uint8_t state) {
-	if(state){ exe()->write_bit_block_value(NVIC->ISER, 1, ADC_IRQn, 1); } else{ exe()->write_bit_block_value(NVIC->ICER, 1, ADC_IRQn, 1); }
+	if(state){ exe()->write_bit_block(NVIC->ISER, 1, ADC_IRQn, 1); } else{ exe()->write_bit_block(NVIC->ICER, 1, ADC_IRQn, 1); }
 }
 
 /* helpers for tracking & stepping regular sequence */
@@ -92,12 +92,12 @@ static inline void adc_update_injected_result(ADC_TypeDef *adc, ADC_InjectTracke
 /* simple start/wait helpers using CMSIS flags */
 static inline void adc_start_conversion(ADC_TypeDef *adc) { SET_BIT(adc->CR2, ADC_CR2_SWSTART); /* cleared by hardware */ }
 static inline void adc_wait_eoc(ADC_TypeDef *adc) {
-    for (volatile uint32_t timeout = ADC_EOC_TIMEOUT; !exe()->get_field_value(adc->SR, ADC_SR_EOC, ADC_SR_EOC_Pos) && timeout; timeout--);
+    for (volatile uint32_t timeout = ADC_EOC_TIMEOUT; !exe()->get_field(adc->SR, ADC_SR_EOC, ADC_SR_EOC_Pos) && timeout; timeout--);
     //CLEAR_BIT(adc->SR, ADC_SR_EOC); /* cleared by hardware */
 }
 static inline void adc_start_injected(ADC_TypeDef *adc) { adc->CR2 |= ADC_CR2_JSWSTART; }
 static inline void adc_wait_jeoc(ADC_TypeDef *adc) {
-    for (volatile uint32_t timeout = ADC_JEOC_TIMEOUT; !exe()->get_field_value(adc->SR, ADC_SR_JEOC, ADC_SR_JEOC_Pos) && timeout; timeout--);
+    for (volatile uint32_t timeout = ADC_JEOC_TIMEOUT; !exe()->get_field(adc->SR, ADC_SR_JEOC, ADC_SR_JEOC_Pos) && timeout; timeout--);
     //CLEAR_BIT(adc->SR, ADC_SR_JEOC); /* cleared by hardware */
 }
 
@@ -110,60 +110,60 @@ void ADC1_Wait_End_Of_Conversion(void) {
 }
 
 void ADC1_Mode_Scan(uint8_t enable) {
-	if(enable) exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
-	else exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
+	if(enable) exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
+	else exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
 }
 
 void ADC1_Mode_Scan_Cont(uint8_t enable) {
 	if(enable) {
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
-		exe()->write_block_value(&ADC1->CR2, ONE, ADC_CR2_CONT_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
+		exe()->write_block(&ADC1->CR2, ONE, ADC_CR2_CONT_Pos, ONE);
 	}else{
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
-		exe()->write_block_value(&ADC1->CR2, ONE, ADC_CR2_CONT_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR2, ONE, ADC_CR2_CONT_Pos, ZERO);
 	}
 }
 
 void ADC1_Mode_Discen(uint8_t enable) {
 	if(enable) {
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
 	}else{
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
 	}
 }
 
 void ADC1_Mode_Discen_Scan(uint8_t enable) {
 	if(enable) {
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
 	}else{
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
 	}
 }
 
 void ADC1_Mode_Discen_Discnum(uint8_t enable, uint8_t num) {
 	if(enable) {
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
-		exe()->write_block_value(&ADC1->CR1, 3, ADC_CR1_DISCNUM_Pos, num & 0x07);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, 3, ADC_CR1_DISCNUM_Pos, num & 0x07);
 	}else{
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
 	}
 }
 
 void ADC1_Mode_Discen_Discnum_Scan(uint8_t enable, uint8_t num) {
 	if(enable) {
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
-		exe()->write_block_value(&ADC1->CR1, 3, ADC_CR1_DISCNUM_Pos, num & 0x07);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ONE);
+		exe()->write_block(&ADC1->CR1, 3, ADC_CR1_DISCNUM_Pos, num & 0x07);
 	}else{
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
-		exe()->write_block_value(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_DISCEN_Pos, ZERO);
+		exe()->write_block(&ADC1->CR1, ONE, ADC_CR1_SCAN_Pos, ZERO);
 	}
 }
 
 void ADC1_Start(void) {
-    exe()->write_field_value(&ADC1->CR2, ADC_CR2_ADON, ADC_CR2_ADON_Pos,1);
+    exe()->write_field(&ADC1->CR2, ADC_CR2_ADON, ADC_CR2_ADON_Pos,1);
     for (volatile uint8_t i = ADC_STAB_DELAY; i; i--);  // stabilization wait
 }
 
@@ -188,78 +188,16 @@ uint16_t ADC1_Read_Temperature(void) {
     return ADC1_Regular_Channel[16];
 }
 
-/*** ADC1 ***/
-static ADC1_Callback ADC1_callback_setup = {0};
-
 static STM32FXXX_ADC1_Handler stm32fxxx_adc1_setup = {
-	.clock = ADC1_Clock,
-	.nvic = ADC1_Nvic,
 	.start_conversion = ADC1_Start_Conversion,
 	.wait_end_of_conversion = ADC1_Wait_End_Of_Conversion,
 	.start = ADC1_Start,
 	.stop = ADC1_Stop,
 	.temperature_setup = ADC1_Temperature_Setup,
 	.read_temperature = ADC1_Read_Temperature,
-	.callback = &ADC1_callback_setup,
-	.dev = dev
 };
 
 STM32FXXX_ADC1_Handler* adc1(void){ return (STM32FXXX_ADC1_Handler*) &stm32fxxx_adc1_setup; }
-
-/*** INTERRUPT ***/
-void ADC_IRQHandler(void)
-{
-	ADC1_Callback* cb = adc1()->callback;
-    uint32_t status = dev()->adc1->SR;   // Read status register
-    uint32_t value  = 0;
-
-    /*** 1. End of Conversion (EOC) ***/
-    if (status & (1 << 1))  // EOC flag
-    {
-        value = dev()->adc1->DR;  // Read result clears EOC
-        if (cb->on_conversion_complete)
-            cb->on_conversion_complete((uint16_t)value);
-    }
-
-    /*** 2. End of Injected Conversion (JEOC) ***/
-    if (status & (1 << 2))  // JEOC flag
-    {
-        // Read injected data register if used
-        // For now just trigger callback for injected channel done
-        if (cb->on_conversion_complete)
-            cb->on_conversion_complete((uint16_t)dev()->adc1->DR);
-        dev()->adc1->SR &= ~(1 << 2);  // Clear JEOC manually
-    }
-
-    /*** 3. Analog Watchdog (AWD) ***/
-    if (status & (1 << 0))  // AWD flag
-    {
-        if (cb->on_error)
-            cb->on_error(0xA0);  // Custom code for AWD
-        dev()->adc1->SR &= ~(1 << 0);  // Clear AWD
-    }
-
-    /*** 4. Overrun Error (OVR) ***/
-    if (status & (1 << 5))  // OVR flag
-    {
-        if (cb->on_error)
-            cb->on_error(0xE0);  // Custom code for overrun
-        dev()->adc1->SR &= ~(1 << 5);  // Clear OVR
-    }
-
-    /*** 5. Start/Stop notification (optional custom hooks) ***/
-    if (cb->on_start)
-    {
-        // Could trigger when ADC_CR2.ADON set, handled elsewhere if desired
-        // adc1()->callback.on_start();
-    }
-
-    if (cb->on_stop)
-    {
-        // Could trigger when ADC_CR2.ADON cleared, handled elsewhere if desired
-        // adc1()->callback.on_stop();
-    }
-}
 
 /******
 1º Sequence

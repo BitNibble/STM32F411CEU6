@@ -26,4 +26,5 @@ SUBDIRS := \
 Core/Src \
 Core/Startup \
 lib/src \
+lib/src/font \
 

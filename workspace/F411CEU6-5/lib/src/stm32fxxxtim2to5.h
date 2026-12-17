@@ -11,62 +11,19 @@ Comment:
 	#define _STM32FXXXTIM2TO5_H_
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#else
-//	void* dev(void){ return NULL; }
-//#endif
+#include "stm32f411ceu6.h"
 /*** TIMER 2 to 5 TypeDef ***/
-typedef struct{
-	void (*b)(void);
-	void (*u)(void);
-	void (*t)(void);
-	void (*cc1)(void);
-	void (*cc2)(void);
-	void (*cc3)(void);
-	void (*cc4)(void);
-} tim2to5_callback;
 // ( 2 and 5 ) TIM
 typedef const struct
 {
-	/*** Bit Mapping ***/
-	TIM_TypeDef* instance;
-	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
-	void (*nvic)(uint8_t state);
-	/*** Other ***/
 	void (*start)(void);
 	void (*stop)(void);
-	tim2to5_callback* callback;
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_TIM2_Handler, STM32FXXX_TIM5_Handler;
 // ( 3 and 4 ) TIM
 typedef const struct
 {
-	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
-	void (*nvic)(uint8_t state);
-	/*** Other ***/
 	void (*start)(void);
 	void (*stop)(void);
-	tim2to5_callback* callback;
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_TIM3_Handler, STM32FXXX_TIM4_Handler;
 
 STM32FXXX_TIM2_Handler* tim2(void);

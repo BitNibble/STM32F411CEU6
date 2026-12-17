@@ -63,16 +63,16 @@ void RTC_Clock(uint8_t state) {
 void RTC_NVIC(RTC_NVIC_config type) {
     switch(type) {
         case RTC_ENABLE_WAKEUP:
-            exe()->write_bit_block_value(NVIC->ISER, 1, RTC_WKUP_IRQn, 1);
+            exe()->write_bit_block(NVIC->ISER, 1, RTC_WKUP_IRQn, 1);
             break;
         case RTC_ENABLE_ALARM:
-            exe()->write_bit_block_value(NVIC->ISER, 1, RTC_Alarm_IRQn, 1);
+            exe()->write_bit_block(NVIC->ISER, 1, RTC_Alarm_IRQn, 1);
             break;
         case RTC_DISABLE_WAKEUP:
-            exe()->write_bit_block_value(NVIC->ICER, 1, RTC_WKUP_IRQn, 1);
+            exe()->write_bit_block(NVIC->ICER, 1, RTC_WKUP_IRQn, 1);
             break;
         case RTC_DISABLE_ALARM:
-            exe()->write_bit_block_value(NVIC->ICER, 1, RTC_Alarm_IRQn, 1);
+            exe()->write_bit_block(NVIC->ICER, 1, RTC_Alarm_IRQn, 1);
             break;
         default:
             // Optional: handle unexpected config value
@@ -162,7 +162,7 @@ void RTC_Bkp_write(uint8_t registerIndex, uint8_t data) {
     RTC_Write_enable();
 
     // Write data to the specified backup register
-    exe()->write_bit_block_value(&RTC->BKP0R, BYTE_BITS, (registerIndex * BYTE_BITS), data);
+    exe()->write_bit_block(&RTC->BKP0R, BYTE_BITS, (registerIndex * BYTE_BITS), data);
 
     RTC_Write_disable();
 }
@@ -172,7 +172,7 @@ uint8_t RTC_Bkp_read(uint8_t registerIndex) {
 
     // Validate the register index
     if (registerIndex < MAX_BACKUP_REGISTERS) {
-        value = exe()->get_bit_block_value(&RTC->BKP0R, BYTE_BITS, (registerIndex * BYTE_BITS));
+        value = exe()->get_bit_block(&RTC->BKP0R, BYTE_BITS, (registerIndex * BYTE_BITS));
     }
 
     return value;  // Returns 0 if the index is out of bounds
@@ -572,14 +572,14 @@ uint8_t RTC_Get_second(void){
 /*** AUX Procedure & Function Definition ***/
 void RTC_PWR_clock(uint8_t state)
 {
-	exe()->write_block_value(&RCC->APB1ENR, 1, RCC_APB1ENR_PWREN_Pos, state); // Power interface clock enable
+	exe()->write_block(&RCC->APB1ENR, 1, RCC_APB1ENR_PWREN_Pos, state); // Power interface clock enable
 }
 void RTC_BkpSram_clock(uint8_t state)
 {
 	#ifdef STM32F446xx
-		exe()->write_block_value(&RCC->AHB1ENR, 1, RCC_AHB1ENR_BKPSRAMEN_Pos, state); // Backup SRAM interface clock enable
+		exe()->write_block(&RCC->AHB1ENR, 1, RCC_AHB1ENR_BKPSRAMEN_Pos, state); // Backup SRAM interface clock enable
 	#endif
-	exe()->write_block_value(&RCC->AHB1LPENR, 1, RCC_AHB1LPENR_SRAM1LPEN_Pos, state); // Backup SRAM interface clock enable
+	exe()->write_block(&RCC->AHB1LPENR, 1, RCC_AHB1LPENR_SRAM1LPEN_Pos, state); // Backup SRAM interface clock enable
 }
 void RTC_Write_enable(void)
 {
@@ -698,7 +698,7 @@ void RTC_L_enable(unsigned int lclock) {
 }
 static void set_rtc_clock_source(uint8_t clock_source) {
     RTC_Write_enable();
-    exe()->write_field_value(&RCC->BDCR, RCC_BDCR_RTCSEL_Msk, RCC_BDCR_RTCSEL_Pos,clock_source);
+    exe()->write_field(&RCC->BDCR, RCC_BDCR_RTCSEL_Msk, RCC_BDCR_RTCSEL_Pos,clock_source);
     RTC_Write_disable();
 }
 void RTC_L_select(uint8_t lclock) {
@@ -710,7 +710,7 @@ void RTC_L_select(uint8_t lclock) {
 
     // Clear previous RTC selection
     RTC_Write_enable();
-    exe()->write_field_value(&RCC->BDCR, RCC_BDCR_RTCSEL_Msk, RCC_BDCR_RTCSEL_Pos,0);
+    exe()->write_field(&RCC->BDCR, RCC_BDCR_RTCSEL_Msk, RCC_BDCR_RTCSEL_Pos,0);
     RTC_Write_disable();
 
     // Set the selected clock source
@@ -732,8 +732,6 @@ void RTC_L_select(uint8_t lclock) {
 }
 
 /*** RTC Procedure & Function Definition ***/
-static RTC_callback RTC_callback_setup = {0};
-
 static STM32FXXX_RTC_Handler stm32fxxx_rtc_setup = {
 	/***/
 	.get_year = RTC_Get_year,
@@ -755,15 +753,7 @@ static STM32FXXX_RTC_Handler stm32fxxx_rtc_setup = {
 	.bkp_write = RTC_Bkp_write,
 	.bkp_read = RTC_Bkp_read,
 	.get_ss = RTC_Get_ss,
-	/*** Clock and Nvic ***/
-	.pwr_clock = RTC_PWR_clock,
-	.bkp_sram_clock = RTC_BkpSram_clock,
-	.clock = RTC_Clock,
 	.inic = RTC_Default,
-	.nvic = RTC_NVIC,
-	.irq_enable = RTC_IRQ_enable,
-	.irq_disable = RTC_IRQ_disable,
-	.callback = &RTC_callback_setup
 };
 
 STM32FXXX_RTC_Handler* rtc(void){ return (STM32FXXX_RTC_Handler*) &stm32fxxx_rtc_setup; }
@@ -788,44 +778,6 @@ const char* WeekDay_String(uint8_t weekday_n) {
     } else {
         return weekdays[1]; // Default to "domingo"
     }
-}
-
-/*** INTERRUPT ***/
-void RTC_IRQHandler(void)
-{
-	RTC_callback* cb = rtc()->callback;
-    // Alarm
-    if (RTC->ISR & RTC_ISR_ALRAF) {
-        RTC->ISR &= ~RTC_ISR_ALRAF; // Clear flag
-        if (cb->Alarm) cb->Alarm();
-    }
-
-    // WakeUp
-    if (RTC->ISR & RTC_ISR_WUTF) {
-        RTC->ISR &= ~RTC_ISR_WUTF;  // Clear flag
-        if (cb->WakeUp) cb->WakeUp();
-    }
-
-    // Timestamp
-    if (RTC->ISR & RTC_ISR_TSF) {
-        RTC->ISR &= ~RTC_ISR_TSF;
-        if (cb->TimeStamp) cb->TimeStamp();
-    }
-
-    // Tamper (depends on TAFCR)
-    if (RTC->ISR & RTC_ISR_TAMP1F) {
-        RTC->ISR &= ~RTC_ISR_TAMP1F;
-        if (cb->Tamper) cb->Tamper();
-    }
-
-    // Overrun (if applicable)
-    if (RTC->ISR & RTC_ISR_RECALPF) {
-        RTC->ISR &= ~RTC_ISR_RECALPF;
-        if (cb->Overrun) cb->Overrun();
-    }
-
-    // Clear EXTI line 17 flag if used
-    EXTI->PR |= (1 << 17);
 }
 
 /*** EOF ***/

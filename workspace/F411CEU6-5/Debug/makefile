@@ -9,6 +9,7 @@ RM := rm -rf
 
 # All of the sources participating in the build are defined here
 -include sources.mk
+-include lib/src/font/subdir.mk
 -include lib/src/subdir.mk
 -include Core/Startup/subdir.mk
 -include Core/Src/subdir.mk

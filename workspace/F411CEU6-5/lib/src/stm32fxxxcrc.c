@@ -11,7 +11,6 @@ Comment:
 #include "stm32fxxxcrc.h"
 
 /*** File Procedure & Function Header ***/
-/*** CRC Bit Mapping ***/
 void CRC_dr(uint32_t value)
 {
 	CRC->DR = value;
@@ -44,8 +43,6 @@ static STM32FXXX_CRC_Handler stm32fxxx_crc_setup = {
 	.idr = CRC_idr,
 	.get_idr = CRC_get_idr,
 	.reset = CRC_reset,
-	.clock = CRC_clock,
-	.dev = dev
 };
 
 STM32FXXX_CRC_Handler* crc(void){ return (STM32FXXX_CRC_Handler*) &stm32fxxx_crc_setup; }

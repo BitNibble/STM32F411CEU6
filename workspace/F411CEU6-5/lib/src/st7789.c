@@ -2,7 +2,7 @@
 	ST7789
 Author:   <sergio.salazar.santos@gmail.com>
 License:  GNU General Public License     
-Hardware: ST7789 on stm32f411ceu6
+Hardware: STM32G4
 Date:     23/01/2026
 *************************************************************************/
 
@@ -10,16 +10,6 @@ Date:     23/01/2026
 #include "st7789.h"
 #include <stdlib.h>
 #include <math.h>
-
-#ifndef MODE_OUTPUT
-	#define MODE_OUTPUT 0
-#endif
-#ifndef MODE_INPUT
-	#define MODE_INPUT 1
-#endif
-#ifndef MODE_AF
-	#define MODE_AF 2
-#endif
 
 /*** Define & Macros ***/
 // Optional X/Y offsets for 240x240 modules
@@ -63,6 +53,8 @@ Date:     23/01/2026
 #define ST77XX_RDID2 0xDB
 #define ST77XX_RDID3 0xDC
 #define ST77XX_RDID4 0xDD
+
+void st7789_init(ST7789_par* par);
 
 /*** Procedure and Function Definition ***/
 static inline void st7789_delay_ms(uint32_t ms)
@@ -201,95 +193,99 @@ static inline void st7789_data(ST7789_par* par, uint8_t d) {
 	st7789_spi_tx_fast(par, d);
 }
 
-void st7789_set_caset(ST7789_par* par, uint16_t x0, uint16_t x1)
+static void st7789_set_caset(ST7789_par* par, uint16_t x0, uint16_t x1)
 {
-	U_word w;
+	U_dbyte w;
 	
 	st7789_cmd(par, ST77XX_CASET);
-	w = writeHLbyte(x0 + ST7789_X_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
-	w = writeHLbyte(x1 + ST7789_X_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
+	w.var = (x0 + ST7789_X_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
+	w.var = (x1 + ST7789_X_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
 	st7789_spi_flush(par);
 }
 
-void st7789_set_raset(ST7789_par* par, uint16_t y0, uint16_t y1)
+static void st7789_set_raset(ST7789_par* par, uint16_t y0, uint16_t y1)
 {
-	U_word w;
+	U_dbyte w;
 
 	st7789_cmd(par, ST77XX_RASET);
-	w = writeHLbyte(y0 + ST7789_Y_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
-	w = writeHLbyte(y1 + ST7789_Y_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
+	w.var = (y0 + ST7789_Y_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
+	w.var = (y1 + ST7789_Y_OFFSET); st7789_data(par, w.par.h); st7789_data(par, w.par.l);
 	st7789_spi_flush(par);
 }
 
 // Initialization sequence
-/**/
-void st7789_init_seq(ST7789_par* par) {
-	st7789_cs_low(par);
-	//st7789_start(par);
-	st7789_cmd(par, ST77XX_SWRESET); // SWRESET
-	st7789_spi_flush(par);
-	st7789_cs_high(par);
-	
-	//_delay_ms(150);
-	st7789_delay_ms(150);
-	
-	st7789_cs_low(par);
-	st7789_cmd(par, ST77XX_SLPOUT); // SLPOUT
-	st7789_spi_flush(par);
-	st7789_cs_high(par);
-	
-	//_delay_ms(120);
-	st7789_delay_ms(120);
-	
-	st7789_cs_low(par);
-	st7789_cmd(par, ST77XX_COLMOD); // COLMOD
-	st7789_data(par, 0x55); // 0x55, 0x05
-	st7789_spi_flush(par);
-	//st7789_stop(par);
+static void st7789_init_seq(ST7789_par* par) {
+    st7789_cs_low(par);
+    st7789_cmd(par, ST77XX_SWRESET); // SWRESET
+    st7789_spi_flush(par);
+    st7789_cs_high(par);
 
-	st7789_cs_low(par);
-	st7789_cmd(par, 0x36); // MADCTL
-	st7789_data(par, 0x00); // 0x00, 0x08, 0xC0, 0x60
-	st7789_spi_flush(par);
-	st7789_cs_high(par);
+    st7789_delay_ms(150);
 
-	// CASET
-	st7789_cs_low(par);
-	st7789_set_caset(par, 0x0000, 0x00EF);
-	//st7789_stop(par);
-	
-	// RASET
-	//st7789_start(par);
-	st7789_set_raset(par, 0x0000, 0x00EF); 
-	//st7789_stop(par);
-	
-	//st7789_start(par);
-	st7789_cmd(par, ST77XX_INVON); // INVON
-	st7789_spi_flush(par);
-	//st7789_stop(par);
+    st7789_cs_low(par);
+    st7789_cmd(par, ST77XX_SLPOUT); // SLPOUT
+    st7789_spi_flush(par);
+    st7789_cs_high(par);
 
-	//_delay_ms(10);
-	st7789_delay_ms(10);
+    st7789_delay_ms(120);
 
-	//st7789_start(par);
-	st7789_cmd(par, ST77XX_NORON); // NORON
-	st7789_spi_flush(par);
-	//st7789_stop(par);
-	
-	//_delay_ms(10);
-	st7789_delay_ms(10);
-	
-	//st7789_start(par);
-	st7789_cmd(par, ST77XX_DISPON); // DISPON
-	st7789_spi_flush(par);
-	//st7789_stop(par);
-	
-	//_delay_ms(20);
-	st7789_delay_ms(20);
-	st7789_cs_high(par);
+    // --- CHIP SELECT TOGGLE FIX ---
+    // Added st7789_cs_low here because it was left floating high from SLPOUT
+    st7789_cs_low(par);
+    st7789_cmd(par, ST77XX_COLMOD); // COLMOD
+    st7789_data(par, 0x55);         // 16-bit color (RGB565)
+    st7789_spi_flush(par);
+    st7789_cs_high(par);            // Added CS high for protocol safety
+
+    st7789_cs_low(par);
+    st7789_cmd(par, 0x36); // MADCTL
+    st7789_data(par, 0x00); // 0x00 = Standard Portrait, 240x320, RGB color order
+    st7789_spi_flush(par);
+    st7789_cs_high(par);
+
+    // --- CASET: COLUMN ADDRESS SET ---
+    st7789_cs_low(par);
+    if(ST7789_WIDTH == 240){
+    	st7789_set_caset(par, 0x0000, 0x00EF);
+    }else{
+    	st7789_set_caset(par, 0x0000, 0x001EF);
+    }
+    st7789_cs_high(par);
+
+    // --- RASET: ROW ADDRESS SET (CRITICAL CHANGE) ---
+    st7789_cs_low(par);
+    if(ST7789_HEIGHT == 240){
+    	st7789_set_raset(par, 0x0000, 0x003F);
+    }else{
+    	st7789_set_raset(par, 0x0000, 0x0013F);
+    }
+    st7789_cs_high(par);
+
+    // --- COLOR INVERSION ---
+    st7789_cs_low(par);
+    st7789_cmd(par, ST77XX_INVON); // INVON or INVOFF
+    st7789_spi_flush(par);
+    st7789_cs_high(par);
+
+    st7789_delay_ms(10);
+
+    st7789_cs_low(par);
+    st7789_cmd(par, ST77XX_NORON); // NORON
+    st7789_spi_flush(par);
+    st7789_cs_high(par);
+
+    st7789_delay_ms(10);
+
+    st7789_cs_low(par);
+    st7789_cmd(par, ST77XX_DISPON); // DISPON
+    st7789_spi_flush(par);
+
+    st7789_delay_ms(20);
+    st7789_cs_high(par);
 }
+/***/
 
-void st7789_set_window(ST7789_par* par, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
+static void st7789_set_window(ST7789_par* par, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
 {
 	st7789_set_caset(par, x0, x1);
 
@@ -298,14 +294,14 @@ void st7789_set_window(ST7789_par* par, uint16_t x0, uint16_t y0, uint16_t x1, u
 	st7789_cmd(par, ST77XX_RAMWR);
 }
 
-void st7789_shift_pixel(ST7789_par* par, uint16_t color) {
-	U_word data = { .var = color };
+static void st7789_shift_pixel(ST7789_par* par, uint16_t color) {
+	U_dbyte data = { .var = color };
 	st7789_data(par, data.par.h);
 	st7789_data(par, data.par.l);
 }
 
 // Draw a single pixel
-void st7789_draw_pixel(ST7789_par* par, uint16_t x, uint16_t y, uint16_t color) {
+static void st7789_draw_pixel(ST7789_par* par, uint16_t x, uint16_t y, uint16_t color) {
 	
 	if(x >= par->width || y >= par->height) return;
 
@@ -314,7 +310,7 @@ void st7789_draw_pixel(ST7789_par* par, uint16_t x, uint16_t y, uint16_t color) 
 	st7789_spi_flush(par);
 }
 
-void st7789_fill_screen(ST7789_par* par, uint16_t color) {
+static void st7789_fill_pixels(ST7789_par* par, uint16_t color) {
 	for (uint16_t y = 0; y < par->height; y++) {
 		for (uint16_t x = 0; x < par->width; x++) {
 			st7789_draw_pixel(par, x, y, color);
@@ -322,9 +318,34 @@ void st7789_fill_screen(ST7789_par* par, uint16_t color) {
 	}
 }
 
-static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
-    U_word FG = { .var = fg };
-    U_word BG = { .var = bg };
+static void st7789_fill_screen(ST7789_par* par, uint16_t color){
+	U_dbyte cor;
+	cor.var = color;
+	st7789_set_window(par, 0, 0, par->width, par->height);
+	for (uint32_t i = 0; i < (uint32_t)(par->width * par->height); i++) {
+		st7789_data(par, cor.par.h);
+		st7789_data(par, cor.par.l);
+	}
+	st7789_spi_flush(par);
+}
+
+static void st7789_draw_byte_bits(ST7789_par* par, uint8_t byte, uint16_t fg, uint16_t bg){
+	U_dbyte FG = { .var = fg };
+	U_dbyte BG = { .var = bg };
+	U_byte BYTE = { .var = byte };
+	if(BYTE.par.bit7){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit6){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit5){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit4){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit3){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit2){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit1){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit0){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+}
+
+void st7789_draw_bits_fast_V1(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
+    U_dbyte FG = { .var = fg };
+    U_dbyte BG = { .var = bg };
 
     for(int i = 0; i < n_bits; i++) {
         uint8_t bit = 7 - i;
@@ -338,33 +359,123 @@ static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t 
     }
 }
 
-void st7789_drawfont8x12(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
-{
-	const uint8_t first  = 32;   // first ASCII in font
-	const uint8_t glyph_width  = 8;
-	const uint8_t glyph_height = 12;
+static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
+	U_dbyte FG = { .var = fg };
+	U_dbyte BG = { .var = bg };
 
-	if(c < first || c > 126) return;      // ignore out-of-range chars
+	for (uint8_t mask = 0x80; n_bits; n_bits--, mask >>= 1) {
+		if (byte & mask) {
+			st7789_data(par, FG.par.h);
+			st7789_data(par, FG.par.l);
+		} else {
+			st7789_data(par, BG.par.h);
+			st7789_data(par, BG.par.l);
+		}
+	}
+}
 
-	uint16_t base = (c - first) * glyph_height;
+static void st7789_drawfont( ST7789_par* par, const sFONT* font, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+	const uint8_t first = 32;
 
-	// Local copies for bounds checking
-	uint16_t w = glyph_width;
-	uint16_t h = glyph_height;
+	const uint8_t read_byte = font->Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font->Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	const uint8_t line_byte = tmp;
+	//const uint8_t line_byte = font.Height / BYTE_BITS;
+
+	if(c < first || c > 126) return;
+
+	uint16_t base = (c - first) * font->Height * line_byte;
+
+	uint16_t w = font->Width;
+	uint16_t h = font->Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
-	
-	for(uint8_t row = 0; row < h; row++)
-	{
-		uint8_t byte = pgm_read_byte(&font8x12[base + row]); // <-- must use &font8x12[index]!
-		st7789_draw_bits_fast( par,byte,8,fg,bg );
+
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font->table[memory_address]);
+			//st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+			st7789_draw_byte_bits(par, data_byte, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font->table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring8x12(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
+static void st7789_drawstring( ST7789_par* par, const sFONT* font, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
+{
+	uint16_t cursorX = x;
+	while(*str){
+		char c = *str++;
+		st7789_drawfont(par, font, c, cursorX, y, fg, bg);
+		cursorX += font->Width;
+		if(cursorX + font->Width > par->width) break;
+	}
+}
+
+static void st7789_drawstring_size( ST7789_par* par, const sFONT* font, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+{
+	uint16_t cursorX = x;  char c;
+	while(size){
+		if(*str){ c = *str++; }else{ c = ' '; } size--;
+		st7789_drawfont(par, font, c, cursorX, y, fg, bg);
+		cursorX += font->Width;
+		if(cursorX + font->Width > par->width) break;
+	}
+}
+
+static void st7789_drawfont8x12(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
+{
+	const uint8_t first  = 32;   // first ASCII in font
+	const sFONT font = { font8x12_Table, 8, 12 };
+
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	const uint8_t line_byte = tmp;
+	//const uint8_t line_byte = font.Height / BYTE_BITS;
+
+	if(c < first || c > 126) return;
+
+	uint16_t base = (c - first) * font.Height * line_byte;
+
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
+	if(x + w > par->width)  w = par->width - x;
+	if(y + h > par->height) h = par->height - y;
+
+	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
+
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
+	}
+	st7789_spi_flush(par);
+}
+
+static void st7789_drawstring8x12(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
 	uint16_t cursorX = x;
 	uint16_t cursorY = y;
@@ -377,7 +488,7 @@ void st7789_drawstring8x12(ST7789_par* par, const char* str, uint16_t x, uint16_
 	}
 }
 
-void st7789_drawstring8x12_size(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size)
+static void st7789_drawstring8x12_size(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size)
 {
 	uint16_t cursorX = x; char c;
 	while (size) {
@@ -388,35 +499,47 @@ void st7789_drawstring8x12_size(ST7789_par* par, const char* str, uint16_t x, ui
 	}
 }
 
-void st7789_drawfont12x16(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
+static void st7789_drawfont12x16(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
     const uint8_t first  = 32;
-    const uint8_t glyph_width  = 12;
-    const uint8_t glyph_height = 16;
+    const sFONT font = { font16x16_Table, 12, 16 };
 
-    if(c < first || c > 126) return;
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	//const uint8_t line_byte = tmp;
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
-    uint16_t base = (c - first) * glyph_height * 2; // two bytes per row
+	if(c < first || c > 126) return;
 
-    // Local copies for bounds checking
-    uint16_t w = glyph_width;
-    uint16_t h = glyph_height;
-    if(x + w > par->width)  w = par->width - x;
-    if(y + h > par->height) h = par->height - y;
+	uint16_t base = (c - first) * font.Height * line_byte;
 
-    st7789_set_window(par, x, y, x + w - 1, y + h - 1);
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
+	if(x + w > par->width)  w = par->width - x;
+	if(y + h > par->height) h = par->height - y;
 
-    for(uint8_t row = 0; row < glyph_height; row++) {
-        uint8_t high = pgm_read_byte(&font16x16[base + row*2]);
-        uint8_t low  = pgm_read_byte(&font16x16[base + row*2 + 1]);
+	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
-        st7789_draw_bits_fast(par, high, 8, fg, bg);
-        st7789_draw_bits_fast(par, low, 4, fg, bg);  // draw the last 4 bits as-is
-    }
-    st7789_spi_flush(par);
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
+	}
+	st7789_spi_flush(par);
 }
 
-void st7789_drawstring12x16(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
+static void st7789_drawstring12x16(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
 	uint16_t cursorX = x;
 	while(*str) {
@@ -427,7 +550,7 @@ void st7789_drawstring12x16(ST7789_par* par, const char* str, uint16_t x, uint16
 	}
 }
 
-void st7789_drawstring12x16_size(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size)
+static void st7789_drawstring12x16_size(ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size)
 {
 	uint16_t cursorX = x; char c;
 	while(size) {
@@ -438,33 +561,46 @@ void st7789_drawstring12x16_size(ST7789_par* par, const char* str, uint16_t x, u
 	}
 }
 
-void st7789_drawfont16x24( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+static void st7789_drawfont16x24( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const uint8_t glyph_w = 16;
-	const uint8_t glyph_h = 24;
+	const sFONT font = { font24x24_Table, 16, 24 };
+
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	//const uint8_t line_byte = tmp;
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
 
-	uint16_t base = (c - first) * glyph_h * 3;
+	uint16_t base = (c - first) * font.Height * line_byte;
 
-	uint16_t w = glyph_w;
-	uint16_t h = glyph_h;
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
 	for(uint8_t row = 0; row < h; row++) {
-		uint8_t byte2 = pgm_read_byte(&font24x24[base + row*3 + 0]);
-		uint8_t byte1 = pgm_read_byte(&font24x24[base + row*3 + 1]);
-
-		st7789_draw_bits_fast( par,byte2,8,fg,bg );
-		st7789_draw_bits_fast( par,byte1,8,fg,bg );
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring16x24( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
+static void st7789_drawstring16x24( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
 {
 	uint16_t cursorX = x;
 	while(*str){
@@ -475,7 +611,7 @@ void st7789_drawstring16x24( ST7789_par* par, const char* str, uint16_t x, uint1
 	}
 }
 
-void st7789_drawstring16x24_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+static void st7789_drawstring16x24_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
 {
 	uint16_t cursorX = x;  char c;
 	while(size){
@@ -486,39 +622,57 @@ void st7789_drawstring16x24_size( ST7789_par* par, const char* str, uint16_t x, 
 	}
 }
 
-void st7789_drawfont32x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+static void st7789_drawfont32x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const uint8_t glyph_w = 32;
-	const uint8_t glyph_h = 32;
+	const sFONT font = { font32x32_Table, 32, 32 };
+
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	//const uint8_t line_byte = tmp;
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
 
-	// FIX 1: Change to uint32_t to prevent 16-bit multiplication memory truncation
-	uint32_t base = (uint32_t)(c - first) * glyph_h * 4;
+	uint16_t base = (c - first) * font.Height * line_byte;
 
-	uint16_t w = glyph_w;
-	uint16_t h = glyph_h;
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
-	// FIX 2: Ensure row loop uses proper 32-bit math offsets
-	for(uint32_t row = 0; row < h; row++) {
-		uint8_t byte4 = pgm_read_byte(&font32x32[base + (row * 4) + 0]);
-		uint8_t byte3 = pgm_read_byte(&font32x32[base + (row * 4) + 1]);
-		uint8_t byte2 = pgm_read_byte(&font32x32[base + (row * 4) + 2]);
-		uint8_t byte1 = pgm_read_byte(&font32x32[base + (row * 4) + 3]);
-
-		st7789_draw_bits_fast( par, byte4, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte3, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte2, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte1, 8, fg, bg );
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring32x32_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+static void st7789_drawstring32x32( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
+{
+	uint16_t cursorX = x;
+	while(*str){
+		char c = *str++;
+		st7789_drawfont32x32(par, c, cursorX, y, fg, bg);
+		cursorX += 32;
+		if(cursorX + 32 > par->width) break;
+	}
+}
+
+static void st7789_drawstring32x32_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
 {
 	uint16_t cursorX = x;  char c;
 	while(size){
@@ -529,43 +683,57 @@ void st7789_drawstring32x32_size( ST7789_par* par, const char* str, uint16_t x, 
 	}
 }
 
-void st7789_drawfont18x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+static void st7789_drawfont18x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const uint8_t glyph_w = 18; // True window visual width
-	const uint8_t glyph_h = 32; // True window height
+	const sFONT font = { font32x32_Table, 18, 32 };
+
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	//const uint8_t line_byte = tmp;
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
 
-	// Keep multiplying by 4 because font32x32 allocates 4 bytes per row block
-	uint32_t base = (uint32_t)(c - first) * glyph_h * 4;
+	uint16_t base = (c - first) * font.Height * line_byte;
 
-	uint16_t w = glyph_w;
-	uint16_t h = glyph_h;
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
-	for(uint32_t row = 0; row < h; row++) {
-		uint8_t byte4 = pgm_read_byte(&font32x32[base + (row * 4) + 0]); // Bits 31-24 (Pixels 1-8)
-		uint8_t byte3 = pgm_read_byte(&font32x32[base + (row * 4) + 1]); // Bits 23-16 (Pixels 9-16)
-		uint8_t byte2 = pgm_read_byte(&font32x32[base + (row * 4) + 2]); // Bits 15-8  (Pixels 17-24)
-		uint8_t byte1 = pgm_read_byte(&font32x32[base + (row * 4) + 3]); // Bits 15-8  (Pixels 17-24)
-		(void) byte1;
-		// byte1 contains bits 7-0 (Pixels 25-32), which are purely blank padding space
-
-		// EXACTLY 18 BITS TOTAL SENT:
-		st7789_draw_bits_fast( par, byte4, 8, fg, bg ); // Pushes the first 8 pixels
-		st7789_draw_bits_fast( par, byte3, 8, fg, bg ); // Pushes the next 8 pixels (16 total)
-		st7789_draw_bits_fast( par, byte2, 2, fg, bg ); // Pushes the final 2 pixels (18 total)
-
-		// The remaining 6 bits of byte2 and all 8 bits of byte1 are completely ignored.
-		// This matches your 18-pixel hardware window bounding boundary perfectly.
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring18x32_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+static void st7789_drawstring18x32( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
+{
+	uint16_t cursorX = x;
+	while(*str){
+		char c = *str++;
+		st7789_drawfont18x32(par, c, cursorX, y, fg, bg);
+		cursorX += 18;
+		if(cursorX + 18 > par->width) break;
+	}
+}
+
+static void st7789_drawstring18x32_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
 {
 	uint16_t cursorX = x;  char c;
 	while(size){
@@ -576,43 +744,57 @@ void st7789_drawstring18x32_size( ST7789_par* par, const char* str, uint16_t x, 
 	}
 }
 
-void st7789_drawfont48x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+static void st7789_drawfont48x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const uint8_t glyph_w = 48;
-	const uint8_t glyph_h = 48;
+	const sFONT font = { font48x48_Table, 48, 48 };
+
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	//const uint8_t line_byte = tmp;
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
 
-	// FIX 1: Change to uint32_t to prevent 16-bit multiplication memory truncation
-	uint32_t base = (uint32_t)(c - first) * glyph_h * 6;
+	uint16_t base = (c - first) * font.Height * line_byte;
 
-	uint16_t w = glyph_w;
-	uint16_t h = glyph_h;
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
-	// FIX 2: Ensure row loop uses proper 32-bit math offsets
-	for(uint32_t row = 0; row < h; row++) {
-		uint8_t byte6 = pgm_read_byte(&font48x48[base + (row * 6) + 0]);
-		uint8_t byte5 = pgm_read_byte(&font48x48[base + (row * 6) + 1]);
-		uint8_t byte4 = pgm_read_byte(&font48x48[base + (row * 6) + 2]);
-		uint8_t byte3 = pgm_read_byte(&font48x48[base + (row * 6) + 3]);
-		uint8_t byte2 = pgm_read_byte(&font48x48[base + (row * 6) + 4]);
-		uint8_t byte1 = pgm_read_byte(&font48x48[base + (row * 6) + 5]);
-
-		st7789_draw_bits_fast( par, byte6, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte5, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte4, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte3, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte2, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte1, 8, fg, bg );
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring48x48_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+static void st7789_drawstring48x48( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
+{
+	uint16_t cursorX = x;
+	while(*str){
+		char c = *str++;
+		st7789_drawfont48x48(par, c, cursorX, y, fg, bg);
+		cursorX += 48;
+		if(cursorX + 48 > par->width) break;
+	}
+}
+
+static void st7789_drawstring48x48_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
 {
 	uint16_t cursorX = x;  char c;
 	while(size){
@@ -623,46 +805,57 @@ void st7789_drawstring48x48_size( ST7789_par* par, const char* str, uint16_t x, 
 	}
 }
 
-void st7789_drawfont24x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+static void st7789_drawfont24x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const uint8_t glyph_w = 24;
-	const uint8_t glyph_h = 48;
+	const sFONT font = { font48x48_Table, 24, 48 };
+
+	const uint8_t read_byte = font.Width / BYTE_BITS;
+	uint8_t tmp = read_byte; (void)tmp;
+	const uint8_t line_remainder = font.Width % BYTE_BITS;
+	if(line_remainder){ tmp += 1; }
+	/*** BYTES PER LINE ***/
+	//const uint8_t line_byte = tmp;
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
 
-	// FIX 1: Change to uint32_t to prevent 16-bit multiplication memory truncation
-	uint32_t base = (uint32_t)(c - first) * glyph_h * 6;
+	uint16_t base = (c - first) * font.Height * line_byte;
 
-	uint16_t w = glyph_w;
-	uint16_t h = glyph_h;
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
-	// FIX 2: Ensure row loop uses proper 32-bit math offsets
-	for(uint32_t row = 0; row < h; row++) {
-		uint8_t byte6 = pgm_read_byte(&font48x48[base + (row * 6) + 0]);
-		uint8_t byte5 = pgm_read_byte(&font48x48[base + (row * 6) + 1]);
-		uint8_t byte4 = pgm_read_byte(&font48x48[base + (row * 6) + 2]);
-		uint8_t byte3 = pgm_read_byte(&font48x48[base + (row * 6) + 3]);
-		uint8_t byte2 = pgm_read_byte(&font48x48[base + (row * 6) + 4]);
-		uint8_t byte1 = pgm_read_byte(&font48x48[base + (row * 6) + 5]);
-		(void) byte3;
-		(void) byte2;
-		(void) byte1;
-
-		st7789_draw_bits_fast( par, byte6, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte5, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte4, 8, fg, bg );
-		//st7789_draw_bits_fast( par, byte3, 8, fg, bg );
-		//st7789_draw_bits_fast( par, byte2, 8, fg, bg );
-		//st7789_draw_bits_fast( par, byte1, 8, fg, bg );
+	for(uint8_t row = 0; row < h; row++) {
+		uint8_t b = 0;
+		for( ; b < read_byte; b++) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+		}
+		if(line_remainder > 0) {
+			uint32_t memory_address = base + (line_byte * row) + b;
+			uint8_t data_byte = pgm_read_byte(&font.table[memory_address]);
+			st7789_draw_bits_fast(par, data_byte, line_remainder, fg, bg);
+		}
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring24x48_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+static void st7789_drawstring24x48( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg )
+{
+	uint16_t cursorX = x;
+	while(*str){
+		char c = *str++;
+		st7789_drawfont24x48(par, c, cursorX, y, fg, bg);
+		cursorX += 24;
+		if(cursorX + 24 > par->width) break;
+	}
+}
+
+static void st7789_drawstring24x48_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
 {
 	uint16_t cursorX = x;  char c;
 	while(size){
@@ -673,49 +866,49 @@ void st7789_drawstring24x48_size( ST7789_par* par, const char* str, uint16_t x, 
 	}
 }
 
-/***
-void st7789_drawfont64x64( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
+/**
+static void st7789_drawfont64x64( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const uint8_t glyph_w = 64;
-	const uint8_t glyph_h = 64;
+	const sFONT font = { font64x64_Table, 64, 64 };
+	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
 
-	// FIX 1: Change to uint32_t to prevent 16-bit multiplication memory truncation
-	uint32_t base = (uint32_t)(c - first) * glyph_h * 8;
+	// Change to uint32_t to prevent 16-bit multiplication memory truncation
+	uint32_t base = (uint32_t)(c - first) * font.Height * line_byte;
 
-	uint16_t w = glyph_w;
-	uint16_t h = glyph_h;
+	uint16_t w = font.Width;
+	uint16_t h = font.Height;
 	if(x + w > par->width)  w = par->width - x;
 	if(y + h > par->height) h = par->height - y;
 
 	st7789_set_window(par, x, y, x + w - 1, y + h - 1);
 
-	// FIX 2: Ensure row loop uses proper 32-bit math offsets
+	// Ensure row loop uses proper 32-bit math offsets
 	for(uint32_t row = 0; row < h; row++) {
-		uint8_t byte8 = pgm_read_byte(&font64x64[base + (row * 8) + 0]);
-		uint8_t byte7 = pgm_read_byte(&font64x64[base + (row * 8) + 1]);
-		uint8_t byte6 = pgm_read_byte(&font64x64[base + (row * 8) + 2]);
-		uint8_t byte5 = pgm_read_byte(&font64x64[base + (row * 8) + 3]);
-		uint8_t byte4 = pgm_read_byte(&font64x64[base + (row * 8) + 4]);
-		uint8_t byte3 = pgm_read_byte(&font64x64[base + (row * 8) + 5]);
-		uint8_t byte2 = pgm_read_byte(&font64x64[base + (row * 8) + 6]);
-		uint8_t byte1 = pgm_read_byte(&font64x64[base + (row * 8) + 7]);
+		uint8_t byte0 = pgm_read_byte(&font.table[base + (row * line_byte) + 0]);
+		uint8_t byte1 = pgm_read_byte(&font.table[base + (row * line_byte) + 1]);
+		uint8_t byte2 = pgm_read_byte(&font.table[base + (row * line_byte) + 2]);
+		uint8_t byte3 = pgm_read_byte(&font.table[base + (row * line_byte) + 3]);
+		uint8_t byte4 = pgm_read_byte(&font.table[base + (row * line_byte) + 4]);
+		uint8_t byte5 = pgm_read_byte(&font.table[base + (row * line_byte) + 5]);
+		uint8_t byte6 = pgm_read_byte(&font.table[base + (row * line_byte) + 6]);
+		uint8_t byte7 = pgm_read_byte(&font.table[base + (row * line_byte) + 7]);
 
 
-		st7789_draw_bits_fast( par, byte8, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte7, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte6, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte5, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte4, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte3, 8, fg, bg );
-		st7789_draw_bits_fast( par, byte2, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte0, 8, fg, bg );
 		st7789_draw_bits_fast( par, byte1, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte2, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte3, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte4, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte5, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte6, 8, fg, bg );
+		st7789_draw_bits_fast( par, byte7, 8, fg, bg );
 	}
 	st7789_spi_flush(par);
 }
 
-void st7789_drawstring64x64_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
+static void st7789_drawstring64x64_size( ST7789_par* par, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size )
 {
 	uint16_t cursorX = x;  char c;
 	while(size){
@@ -727,40 +920,7 @@ void st7789_drawstring64x64_size( ST7789_par* par, const char* str, uint16_t x, 
 }
 **/
 
-// font_array - Pass the specific font array (e.g., font16x16)
-// size - Pass the size dimension (8, 16, 24, 32, etc.)
-void st7789_drawfont_universal( ST7789_par* par, const uint8_t* font_array, uint8_t size, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
-    const uint8_t first = 32;
-    if(c < first || c > 126) return;
-
-    // 1. Calculate bytes per row (e.g., 32/8 = 4 bytes)
-    uint8_t bytes_per_row = size / 8;
-
-    // 2. PERFECT MATH: base offset using glyph_h * bytes_per_row
-    uint32_t base = (uint32_t)(c - first) * size * bytes_per_row;
-
-    // Handle screen boundaries and clipping
-    uint16_t w = size;
-    uint16_t h = size;
-    if(x + w > par->width)  w = par->width - x;
-    if(y + h > par->height) h = par->height - y;
-
-    st7789_set_window(par, x, y, x + w - 1, y + h - 1);
-
-    // 3. Loop through rows and stream the correct amount of bytes
-    for(uint32_t row = 0; row < h; row++) {
-        for(uint8_t b = 0; b < bytes_per_row; b++) {
-            // Target the precise byte inside the row
-            uint32_t memory_address = base + (row * bytes_per_row) + b;
-            uint8_t data_byte = pgm_read_byte(&font_array[memory_address]);
-
-            st7789_draw_bits_fast(par, data_byte, 8, fg, bg);
-        }
-    }
-    st7789_spi_flush(par);
-}
-
-void st7789_draw_line(ST7789_par* par, int x0, int y0, int x1, int y1, uint16_t color)
+static void st7789_draw_line(ST7789_par* par, int x0, int y0, int x1, int y1, uint16_t color)
 {
 	int dx = abs(x1 - x0);
 	int sx = x0 < x1 ? 1 : -1;
@@ -778,7 +938,7 @@ void st7789_draw_line(ST7789_par* par, int x0, int y0, int x1, int y1, uint16_t 
 }
 
 // Draw line using y = m*x + b
-void st7789_draw_line_eq(ST7789_par* par, float m, float b, int x_start, int x_end, uint16_t color){
+static void st7789_draw_line_eq(ST7789_par* par, float m, float b, int x_start, int x_end, uint16_t color){
 	if(x_end < x_start) {
 		// swap to ensure x_start <= x_end
 		int tmp = x_start; x_start = x_end; x_end = tmp;
@@ -796,7 +956,7 @@ void st7789_draw_line_eq(ST7789_par* par, float m, float b, int x_start, int x_e
 	}
 }
 
-void st7789_draw_circle( ST7789_par* par, int x0, int y0, int r, uint16_t color ){
+static void st7789_draw_circle( ST7789_par* par, int x0, int y0, int r, uint16_t color ){
 	if(r <= 0) return;
 
 	int x = r;
@@ -825,7 +985,7 @@ void st7789_draw_circle( ST7789_par* par, int x0, int y0, int r, uint16_t color 
 }
 
 // Draw circle in real time using equation y = sqrt(r^2 - x^2)
-void st7789_draw_circle_eq(ST7789_par* par, int cx, int cy, int r, uint16_t color){
+static void st7789_draw_circle_eq(ST7789_par* par, int cx, int cy, int r, uint16_t color){
 	for (int x = 0; x <= r; x++) {
 		int y = (int)(sqrt(r*r - x*x) + 0.5f); // round to nearest integer
 
@@ -842,7 +1002,7 @@ void st7789_draw_circle_eq(ST7789_par* par, int cx, int cy, int r, uint16_t colo
 	}
 }
 
-void st7789_fill_circle_v1( ST7789_par* par, int x0, int y0, int r, uint16_t color ){
+static void st7789_fill_circle_v1( ST7789_par* par, int x0, int y0, int r, uint16_t color ){
 	if(r <= 0) return;
 
 	int x = r;
@@ -866,7 +1026,7 @@ void st7789_fill_circle_v1( ST7789_par* par, int x0, int y0, int r, uint16_t col
 	}
 }
 
-void st7789_fill_circle_v2( ST7789_par* par, int x0, int y0, int r, uint16_t color ){
+static void st7789_fill_circle_v2( ST7789_par* par, int x0, int y0, int r, uint16_t color ){
 	int x = r;
 	int y = 0;
 	int err = 1 - x;
@@ -888,11 +1048,11 @@ void st7789_fill_circle_v2( ST7789_par* par, int x0, int y0, int r, uint16_t col
 	}
 }
 
-void draw_random_circles(ST7789* lcd, uint8_t num){
+static void draw_random_circles(ST7789_par* par, uint8_t num) {
 	for(int i = 0; i < num; i++) {
 		// Random position
-		int x = rand() % lcd->par.width;
-		int y = rand() % lcd->par.height;
+		int x = rand() % par->width;
+		int y = rand() % par->height;
 
 		// Random size 1, 2, or 3 pixels
 		int size = 1 + (rand() % 8);
@@ -904,12 +1064,12 @@ void draw_random_circles(ST7789* lcd, uint8_t num){
 		else color = ST77XX_ORANGE;
 
 		// Draw the star (use your circle function for size >1, pixel for size==1)
-		if(size == 1) lcd->draw_pixel(&lcd->par, x, y, color);
-		else lcd->fill_circle_v1(&lcd->par, x, y, size, color);
+		if(size == 1) st7789_draw_pixel(par, x, y, color);
+		else st7789_fill_circle_v1(par, x, y, size, color);
 	}
 }
 
-void st7789_draw_star5( ST7789_par* par, int cx, int cy, int r_outer, int r_inner, uint16_t color ){
+static void st7789_draw_star5( ST7789_par* par, int cx, int cy, int r_outer, int r_inner, uint16_t color ){
 	int x[10];
 	int y[10];
 
@@ -931,7 +1091,7 @@ void st7789_draw_star5( ST7789_par* par, int cx, int cy, int r_outer, int r_inne
 	}
 }
 
-void st7789_draw_raw_bitmap_fg(ST7789_par* par, const uint8_t* bitmap, uint16_t x0, uint16_t y0, uint16_t w, uint16_t h, uint16_t fg_color){
+static void st7789_draw_raw_bitmap_fg(ST7789_par* par, const uint8_t* bitmap, uint16_t x0, uint16_t y0, uint16_t w, uint16_t h, uint16_t fg_color){
 	uint16_t total_pixel = w * h;
 
 	uint16_t current_byte_index = 0xFFFF; // invalid initially
@@ -963,7 +1123,7 @@ void st7789_draw_raw_bitmap_fg(ST7789_par* par, const uint8_t* bitmap, uint16_t 
 	}
 }
 
-void st7789_draw_adjust_bitmap_fg(ST7789_par* par, const uint8_t* bitmap, uint16_t x0, uint16_t y0, uint16_t w, uint16_t h, uint16_t fg_color){
+static void st7789_draw_adjust_bitmap_fg(ST7789_par* par, const uint8_t* bitmap, uint16_t x0, uint16_t y0, uint16_t w, uint16_t h, uint16_t fg_color){
 	uint16_t width = _pad_width8(w);
 	uint16_t total_pixel = width * h;
 
@@ -996,7 +1156,7 @@ void st7789_draw_adjust_bitmap_fg(ST7789_par* par, const uint8_t* bitmap, uint16
 	}
 }
 
-void st7789_dump_buffer( ST7789_par* par, const uint16_t* buf, uint16_t bw, uint16_t bh, uint16_t x0, uint16_t y0, uint16_t transparent ){
+static void st7789_dump_buffer( ST7789_par* par, const uint16_t* buf, uint16_t bw, uint16_t bh, uint16_t x0, uint16_t y0, uint16_t transparent ){
 	if(!buf) return;
 
 	for(uint16_t y = 0; y < bh; y++){
@@ -1016,7 +1176,7 @@ void st7789_dump_buffer( ST7789_par* par, const uint16_t* buf, uint16_t bw, uint
 	}
 }
 
-void st7789_dump_image( ST7789_par* par, uint16_t x0, uint16_t y0, const uint16_t *img, uint16_t w, uint16_t h, uint16_t transparent ){
+static void st7789_dump_image( ST7789_par* par, uint16_t x0, uint16_t y0, const uint16_t *img, uint16_t w, uint16_t h, uint16_t transparent ){
 	for (uint16_t y = 0; y < h; y++) {
 		for (uint16_t x = 0; x < w; x++) {
 
@@ -1031,7 +1191,7 @@ void st7789_dump_image( ST7789_par* par, uint16_t x0, uint16_t y0, const uint16_
 }
 
 // Test pin blink for debugging
-void st7789_test_pin(ST7789_par* par, uint8_t pin) {
+static void st7789_test_pin(ST7789_par* par, uint8_t pin) {
 	if(pin >= 8) return;
 	for(uint8_t repeat = 0; repeat < 10; repeat++) {
 		gpio()->set_pin(par->scl_gpio, pin);
@@ -1041,53 +1201,52 @@ void st7789_test_pin(ST7789_par* par, uint8_t pin) {
 	}
 }
 
-/*** Default Setup ***/
 /*** GPIO Setup ***/
 void st7789_setup_gpio(ST7789_par* par)
 {
     // Enable GPIO clocks
-    if(par->scl_gpio) gpio()->clock(par->scl_gpio, 1);  // SCL port also holds CS/DC/RST
-    if(par->sda_gpio) gpio()->clock(par->sda_gpio, 1);  // SDA port
+    if(par->scl_gpio) dev()->run->enable_peripheral(par->scl_gpio);
+    if(par->sda_gpio) dev()->run->enable_peripheral(par->sda_gpio);
 
     // CS, DC, RST -> Output
-    if(par->scl_gpio) {
-        gpio()->moder(par->scl_gpio, par->cs_pin, MODE_OUTPUT);
-        gpio()->moder(par->scl_gpio, par->dc_pin, MODE_OUTPUT);
-        gpio()->moder(par->scl_gpio, par->rst_pin, MODE_OUTPUT);
-        //gpio()->moder(par->scl_gpio, par->miso, MODE_INPUT);
+    if(par->cmd_gpio) {
+    	gpio()->moder(par->cmd_gpio, MODE_OUTPUT, par->cs_pin);
+    	gpio()->moder(par->cmd_gpio, MODE_OUTPUT, par->dc_pin);
+    	gpio()->moder(par->cmd_gpio, MODE_OUTPUT, par->rst_pin);
+        //GPIO_moder(par->scl_gpio, par->miso, MODE_INPUT);
 
-        gpio()->otype(par->scl_gpio, par->cs_pin, 0);
-        gpio()->otype(par->scl_gpio, par->dc_pin, 0);
-        gpio()->otype(par->scl_gpio, par->rst_pin, 0);
-        //gpio()->otype(par->scl_gpio, par->miso, 1);
+    	gpio()->otype(par->cmd_gpio, OUTPUT_PP, par->cs_pin);
+    	gpio()->otype(par->cmd_gpio, OUTPUT_PP, par->dc_pin);
+    	gpio()->otype(par->cmd_gpio, OUTPUT_PP, par->rst_pin);
+        //GPIO_otype(par->scl_gpio, par->miso, 1);
 
-        gpio()->pupd(par->scl_gpio, par->cs_pin, 0);
-        gpio()->pupd(par->scl_gpio, par->dc_pin, 0);
-        gpio()->pupd(par->scl_gpio, par->rst_pin, 0);
-        //gpio()->pupd(par->scl_gpio, par->miso, 1);
+    	gpio()->pupd(par->cmd_gpio, GPIO_NOPULL, par->cs_pin);
+    	gpio()->pupd(par->cmd_gpio, GPIO_NOPULL, par->dc_pin);
+    	gpio()->pupd(par->cmd_gpio, GPIO_NOPULL, par->rst_pin);
+        //GPIO_pupd(par->scl_gpio, par->miso, 1);
     }
 
     // SPI pins -> Alternate Function
     if(par->sda_gpio) {
-        gpio()->moder(par->sda_gpio, par->sda_pin, MODE_AF);
-        gpio()->otype(par->sda_gpio, par->sda_pin, 0);
-        gpio()->ospeed(par->sda_gpio, par->sda_pin, 3);
-        gpio()->pupd(par->sda_gpio, par->sda_pin, 0);
-        gpio()->af(par->sda_gpio, par->sda_pin, par->af);
+    	gpio()->moder(par->sda_gpio, MODE_AF, par->sda_pin);
+    	gpio()->otype(par->sda_gpio, OUTPUT_PP, par->sda_pin);
+    	gpio()->ospeed(par->sda_gpio, GPIO_SPEED_FREQ_VERY_HIGH, par->sda_pin);
+    	gpio()->pupd(par->sda_gpio, GPIO_NOPULL, par->sda_pin);
+    	gpio()->af(par->sda_gpio, par->af, par->sda_pin);
     }
 
     if(par->scl_gpio) {
-        gpio()->moder(par->scl_gpio, par->scl_pin, MODE_AF);
-        gpio()->otype(par->scl_gpio, par->scl_pin, 0);
-        gpio()->ospeed(par->scl_gpio, par->scl_pin, 3);
-        gpio()->pupd(par->scl_gpio, par->scl_pin, 0);
-        gpio()->af(par->scl_gpio, par->scl_pin, par->af);
+    	gpio()->moder(par->scl_gpio, MODE_AF, par->scl_pin);
+    	gpio()->otype(par->scl_gpio, OUTPUT_PP, par->scl_pin);
+    	gpio()->ospeed(par->scl_gpio, GPIO_SPEED_FREQ_VERY_HIGH, par->scl_pin);
+    	gpio()->pupd(par->scl_gpio, GPIO_NOPULL, par->scl_pin);
+    	gpio()->af(par->scl_gpio, par->af, par->scl_pin);
     }
 
     // Initial pin states
-    if(par->scl_gpio) {
-        gpio()->set_hpin(par->scl_gpio, (1 << par->cs_pin) | (1 << par->rst_pin)); // CS & RST high
-        gpio()->clear_hpin(par->scl_gpio, (1 << par->dc_pin));                     // DC low
+    if(par->cmd_gpio) {
+        gpio()->set_hpin(par->cmd_gpio, (1 << par->cs_pin) | (1 << par->rst_pin));
+        gpio()->clear_hpin(par->cmd_gpio, (1 << par->dc_pin));
     }
 }
 
@@ -1099,24 +1258,22 @@ void st7789_setup_spi(ST7789_par* par)
     const STM32_DEVICE* device = dev();
     SPI_TypeDef* spi = par->spi;
 
-    // F4 - Enable clock
-    if(spi == SPI1) device->rcc->APB2ENR |= RCC_APB2ENR_SPI1EN_Msk;
-    else if(spi == SPI2) device->rcc->APB1ENR |= RCC_APB1ENR_SPI2EN_Msk;
-    else if(spi == SPI3) device->rcc->APB1ENR |= RCC_APB1ENR_SPI3EN_Msk;
+    // STM32F - Enable clock
+    if(spi == SPI1) device->core->rcc->APB2ENR |= RCC_APB2ENR_SPI1EN_Msk;
+    else if(spi == SPI2) device->core->rcc->APB1ENR |= RCC_APB1ENR_SPI2EN_Msk;
+    else if(spi == SPI3) device->core->rcc->APB1ENR |= RCC_APB1ENR_SPI3EN_Msk;
 
-    // G4
+    // STM32G
     //if(spi == SPI1)
-    	//device->rcc->APB2ENR |= RCC_APB2ENR_SPI1EN_Msk;
+    	//RCC->APB2ENR |= RCC_APB2ENR_SPI1EN_Msk;
     //else if(spi == SPI2)
-    	//device->rcc->APB1ENR1 |= RCC_APB1ENR1_SPI2EN_Msk;
+    	//RCC->APB1ENR1 |= RCC_APB1ENR1_SPI2EN_Msk;
     //else if(spi == SPI3)
-    	//device->rcc->APB1ENR1 |= RCC_APB1ENR1_SPI3EN_Msk;
-
-
+    	//RCC->APB1ENR1 |= RCC_APB1ENR1_SPI3EN_Msk;
 
     spi->CR1 &= ~SPI_CR1_SPE_Msk;
 
-    // G4 - FULL RESET of CR1 (important on G4 to avoid inherited state)
+    // STM32G - FULL RESET of CR1 (important on G4 to avoid inherited state)
     //spi->CR1 = 0;
 
     spi->CR1 =
@@ -1125,12 +1282,13 @@ void st7789_setup_spi(ST7789_par* par)
         SPI_CR1_SSI_Msk;     // internal NSS high
 
     // fastest safe default (adjust later if needed)
-    spi->CR1 &= ~SPI_CR1_BR_Msk;  // fPCLK / 2
+    exe()->write_field(&spi->CR1, SPI_CR1_BR_Msk, SPI_CR1_BR_Pos,0); // fastest fPCLK / 2
+    //set_reg_field_value(&spi->CR1, SPI_CR1_BR_Msk, SPI_CR1_BR_Pos,7); // slowest
 
-    // F4 - 8-bit, MSB first, 2-line full duplex
+    // STM32F - 8-bit, MSB first, 2-line full duplex
     spi->CR1 &= ~(SPI_CR1_DFF_Msk | SPI_CR1_LSBFIRST_Msk | SPI_CR1_BIDIMODE_Msk);
 
-    // G4
+    // STM32G
     //spi->CR1 &= ~(SPI_CR1_LSBFIRST_Msk | SPI_CR1_BIDIMODE_Msk);
     //spi->CR2 &= ~SPI_CR2_DS_Msk;
     //spi->CR2 |= (7U << SPI_CR2_DS_Pos);
@@ -1142,29 +1300,74 @@ void st7789_setup_spi(ST7789_par* par)
 }
 
 /*** Initial Screen ***/
-void boot_screen(ST7789_par* par, uint16_t colour){
-	//U_word color = { .var = 0x0340 };
-	U_word color = { .var = colour };
-	//U_word color = { .var = ST77XX_WHITE };
-	//st7789_cs_low(par);
-	st7789_set_window(par, 0, 0, 239, 239);
-	for (uint32_t i = 0; i < 240UL * 240; i++) {
-		st7789_data(par, color.par.h);
-		st7789_data(par, color.par.l);
-	}
-	st7789_spi_flush(par);
-	//st7789_cs_high(par);
+static void boot_screen(ST7789_par* par){
+	st7789_cs_low(par);
+	st7789_fill_pixels(par, ST77XX_WHITE);
+	st7789_fill_screen(par, ST77XX_BLACK);
+	st7789_cs_high(par);
 }
 
 void welcome_screen(ST7789_par* par){
     st7789_cs_low(par);
-    st7789_drawstring16x24(par,"Welcome",60,90,ST77XX_GOLD,ST77XX_GREEN);
+    st7789_drawstring16x24(par,"Welcome",60,90,ST77XX_GOLD,ST77XX_BLACK);
     st7789_cs_high(par);
 }
 
-/***** Enable ST7789 handler *****/
-ST7789 st7789_enable(SPI_TypeDef* spi, uint8_t cs_pin, uint8_t dc_pin, uint8_t rst_pin, uint16_t *fb) {
-    ST7789 st;
+/*** ST7789 V-TABLE ***/
+static ST7789_run run_setup = {
+	.init                 = st7789_init,
+	.reset                = st7789_reset,
+	.start                = st7789_cs_low,
+	.stop                 = st7789_cs_high,
+	.draw_pixel           = st7789_draw_pixel,
+	.fill_pixels          = st7789_fill_pixels,
+	.fill_screen          = st7789_fill_screen,
+	.drawstring           = st7789_drawstring,
+	.drawstring_size      = st7789_drawstring_size,
+	.drawfont8x12         = st7789_drawfont8x12,
+	.drawstring8x12       = st7789_drawstring8x12,
+	.drawstring8x12_size  = st7789_drawstring8x12_size,
+	.drawfont12x16        = st7789_drawfont12x16,
+	.drawstring12x16      = st7789_drawstring12x16,
+	.drawstring12x16_size = st7789_drawstring12x16_size,
+	.drawfont16x24        = st7789_drawfont16x24,
+	.drawstring16x24      = st7789_drawstring16x24,
+	.drawstring16x24_size = st7789_drawstring16x24_size,
+	.drawfont32x32        = st7789_drawfont32x32,
+	.drawstring32x32      = st7789_drawstring32x32,
+	.drawstring32x32_size = st7789_drawstring32x32_size,
+	.drawfont18x32        = st7789_drawfont18x32,
+	.drawstring18x32      = st7789_drawstring18x32,
+	.drawstring18x32_size = st7789_drawstring18x32_size,
+	.drawfont48x48        = st7789_drawfont48x48,
+	.drawstring48x48      = st7789_drawstring48x48,
+	.drawstring48x48_size = st7789_drawstring48x48_size,
+	.drawfont24x48        = st7789_drawfont24x48,
+	.drawstring24x48      = st7789_drawstring24x48,
+	.drawstring24x48_size = st7789_drawstring24x48_size,
+	//.drawfont64x64        = st7789_drawfont64x64,
+	//.drawstring64x64_size = st7789_drawstring64x64_size,
+	.drawfont64x64         = NULL,
+	.drawstring64x64_size  = NULL,
+	.draw_line             = st7789_draw_line,
+	.draw_line_eq          = st7789_draw_line_eq,
+	.draw_circle           = st7789_draw_circle,
+	.draw_circle_eq        = st7789_draw_circle_eq,
+	.fill_circle_v1        = st7789_fill_circle_v1,
+	.fill_circle_v2        = st7789_fill_circle_v2,
+	.draw_random_circles   = draw_random_circles,
+	.draw_star5            = st7789_draw_star5,
+	.draw_raw_bitmap_fg    = st7789_draw_raw_bitmap_fg,
+	.draw_adjust_bitmap_fg = st7789_draw_adjust_bitmap_fg,
+	.dump_buffer           = st7789_dump_buffer,
+	.dump_image            = st7789_dump_image,
+	.test_pin              = st7789_test_pin
+};
+
+/*** ST7789 INITIALIZE ***/
+ST7789_Handle st7789_enable(SPI_TypeDef* spi, uint8_t cs_pin, uint8_t dc_pin, uint8_t rst_pin, uint16_t *fb) {
+	/*** ST7789 HANDLER ***/
+	ST7789_Handle st;
 
     // -------------------------
     // Fill fixed parameters
@@ -1173,8 +1376,8 @@ ST7789 st7789_enable(SPI_TypeDef* spi, uint8_t cs_pin, uint8_t dc_pin, uint8_t r
     st.par.cs_pin  = cs_pin;
     st.par.dc_pin  = dc_pin;
     st.par.rst_pin = rst_pin;
-    st.par.width   = 240;
-    st.par.height  = 240;
+    st.par.width   = ST7789_WIDTH;
+    st.par.height  = ST7789_HEIGHT;
     st.par.fb      = fb;
 
     // -------------------------
@@ -1183,88 +1386,49 @@ ST7789 st7789_enable(SPI_TypeDef* spi, uint8_t cs_pin, uint8_t dc_pin, uint8_t r
     if (spi == SPI1) { // AF5
 		st.par.sda_gpio = GPIOA; // MOSI
 		st.par.scl_gpio = GPIOA; // SCK
+		st.par.cmd_gpio = GPIOA; // cs,dc,rst
 		st.par.sda_pin  = 7;     // PA7 = SPI1_MOSI
-		st.par.af  = 5;
+		st.par.af       = 5;
 		st.par.scl_pin  = 5;     // PA5 = SPI1_SCK
 	}
 	else if (spi == SPI2) { // AF5
 		st.par.sda_gpio = GPIOB; // MOSI
 		st.par.scl_gpio = GPIOB; // SCK
+		st.par.cmd_gpio = GPIOB; // cs,dc,rst
 		st.par.sda_pin  = 15;    // PB15 = SPI2_MOSI
-		st.par.af  = 5;
+		st.par.af       = 5;
 		st.par.scl_pin  = 13;     // PB13 = SPI2_SCK
 	}
-	else if (spi == SPI3) { // AF5
+	else if (spi == SPI3) { // AF6
 		st.par.sda_gpio = GPIOC; // MOSI
 		st.par.scl_gpio = GPIOC; // SCK
+		st.par.cmd_gpio = GPIOC; // cs,dc,rst
 		st.par.sda_pin  = 12;    // PC12 = SPI3_MOSI
-		st.par.af  = 5;
+		st.par.af       = 5;
 		st.par.scl_pin  = 10;    // PC10 = SPI3_SCK
 	}
 	else {
 		st.par.sda_gpio = NULL;
 		st.par.scl_gpio = NULL;
+		st.par.cmd_gpio = NULL;
 		st.par.sda_pin  = 0;
 		st.par.scl_pin  = 0;
 	}
+    st.run = &run_setup;
 
-    st.setup.gpio = st7789_setup_gpio;
-    st.setup.spi  = st7789_setup_spi;
-
-    // -------------------------
-    // Assign V-table functions
-    // -------------------------
-    st.reset           = st7789_reset;
-    st.start           = st7789_cs_low;
-    st.stop            = st7789_cs_high;
-    st.draw_pixel      = st7789_draw_pixel;
-    st.fill_screen     = st7789_fill_screen;
-    st.drawfont8x12    = st7789_drawfont8x12;
-    st.drawstring8x12  = st7789_drawstring8x12;
-    st.drawstring8x12_size  = st7789_drawstring8x12_size;
-    st.drawfont12x16   = st7789_drawfont12x16;
-    st.drawstring12x16 = st7789_drawstring12x16;
-    st.drawstring12x16_size = st7789_drawstring12x16_size;
-    st.drawfont16x24   = st7789_drawfont16x24;
-    st.drawstring16x24 = st7789_drawstring16x24;
-    st.drawstring16x24_size = st7789_drawstring16x24_size;
-    st.drawfont32x32   = st7789_drawfont32x32;
-    st.drawstring32x32_size = st7789_drawstring32x32_size;
-    st.drawfont18x32   = st7789_drawfont18x32;
-    st.drawstring18x32_size = st7789_drawstring18x32_size;
-    st.drawfont48x48   = st7789_drawfont48x48;
-    st.drawstring48x48_size = st7789_drawstring48x48_size;
-    st.drawfont24x48   = st7789_drawfont24x48;
-    st.drawstring24x48_size = st7789_drawstring24x48_size;
-    //st.drawfont64x64   = st7789_drawfont64x64;
-    //st.drawstring64x64_size = st7789_drawstring64x64_size;
-    st.draw_line       = st7789_draw_line;
-    st.draw_line_eq    = st7789_draw_line_eq;
-    st.draw_circle     = st7789_draw_circle;
-    st.draw_circle_eq  = st7789_draw_circle_eq;
-    st.fill_circle_v1  = st7789_fill_circle_v1;
-    st.fill_circle_v2  = st7789_fill_circle_v2;
-    st.draw_random_circles = draw_random_circles;
-    st.draw_star5      = st7789_draw_star5;
-    st.draw_raw_bitmap_fg    = st7789_draw_raw_bitmap_fg;
-    st.draw_adjust_bitmap_fg = st7789_draw_adjust_bitmap_fg;
-    st.dump_buffer     = st7789_dump_buffer;
-    st.dump_image      = st7789_dump_image;
-    st.test_pin        = st7789_test_pin;
-    st.boot_screen     = boot_screen;
-
-    if (st.setup.gpio) st.setup.gpio(&st.par);
-    if (st.setup.spi)  st.setup.spi(&st.par);
-
-	st7789_reset(&st.par);
-
-	st7789_init_seq(&st.par);
-
-    //boot_screen(&st.par, ST77XX_GREEN);
-
-    //welcome_screen(&st.par);
+    if (st.run->init)  st.run->init(&st.par);
 
     return st;
+}
+
+/*** INIT ***/
+void st7789_init(ST7789_par* par) {
+	st7789_setup_gpio(par);
+	st7789_setup_spi(par);
+	st7789_reset(par);
+	st7789_init_seq(par);
+	boot_screen(par);
+	//welcome_screen(&st.par);
 }
 
 /*** EOF ***/

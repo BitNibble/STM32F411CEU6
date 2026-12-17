@@ -11,37 +11,13 @@ Comment:
 	#define _STM32FXXXADC3_H_
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#endif
-/*** ADC TypeDef ***/
-typedef struct {
-    void (*on_conversion_complete)(uint16_t value);
-    void (*on_error)(uint32_t code);
-    void (*on_start)(void);
-    void (*on_stop)(void);
-} ADC3_Callback;
+#include "stm32f411ceu6.h"
 // ADC -> ADC3
 typedef const struct
 {
-	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
-	void (*nvic)(uint8_t state);
-	/*** Other ***/
 	void (*start)(void);
 	void (*stop)(void);
 
-	ADC3_Callback* callback;
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_ADC3_Handler;
 
 // INIC

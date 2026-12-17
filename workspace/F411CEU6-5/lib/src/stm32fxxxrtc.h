@@ -11,12 +11,7 @@ Comment:
 	#define _STM32FXXXRTC_H_
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#else
-//#endif
+#include "stm32f411ceu6.h"
 /*** Define & Macro ***/
 #ifndef RTC_KEY1
 	#define RTC_KEY1 0xCA
@@ -73,25 +68,13 @@ typedef const struct
 	void (*bkp_write)(uint8_t registerIndex, uint8_t data);
 	uint8_t (*bkp_read)(uint8_t registerIndex);
 	uint16_t (*get_ss)(void);
-	/*** Clock and Nvic ***/
-	void (*pwr_clock)(uint8_t state);
-	void (*bkp_sram_clock)(uint8_t state);
-	void (*clock)(uint8_t state);
 	void (*inic)(void);
-	void (*nvic)(uint8_t config);
-	void (*irq_enable)(uint8_t type);
-	void (*irq_disable)(uint8_t type);
-	RTC_callback* callback;
 }STM32FXXX_RTC_Handler;
 
 /*** Global ***/
 STM32FXXX_RTC_Handler* rtc(void);
 
 const char* WeekDay_String(uint8_t weekday_n);
-
-/*** INTERRUPT ***/
-void RTC_WKUP_IRQHandler(void);
-void RTC_Alarm_IRQHandler(void);
 
 #endif
 

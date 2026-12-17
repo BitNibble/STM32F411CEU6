@@ -11,11 +11,7 @@ Comment:
 	#define STM32FXXXNVIC_H
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#endif
+#include "stm32f411ceu6.h"
 /*** NVIC TypeDef ***/
 typedef const struct
 {
@@ -28,15 +24,6 @@ typedef const struct
 	uint8_t (*active)( uint8_t IRQn );
 	void (*priority)(uint32_t IRQn, uint32_t priority);
 	void (*trigger)(uint32_t IRQn);
-	/*** Other ***/
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_NVIC_Handler;
 
 STM32FXXX_NVIC_Handler* nvic(void);

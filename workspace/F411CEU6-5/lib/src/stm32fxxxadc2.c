@@ -37,15 +37,9 @@ void ADC2_stop(void)
 }
 
 /*** ADC2 ***/
-static ADC2_Callback ADC2_callback_setup = {0};
-
 static STM32FXXX_ADC2_Handler stm32fxxx_adc2_setup = {
-	.clock = ADC2_Clock,
-	.nvic = ADC2_Nvic,
 	.start = ADC2_start,
 	.stop = ADC2_stop,
-	.callback = &ADC2_callback_setup,
-	.dev = dev
 };
 
 STM32FXXX_ADC2_Handler* adc2(void){ return (STM32FXXX_ADC2_Handler*) &stm32fxxx_adc2_setup; }

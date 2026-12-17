@@ -9,39 +9,14 @@ Date:     24022024
 	#define _STM32FXXXUSART6_H_
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#else
-//	void* dev(void){ return NULL; }
-//#endif
+#include "stm32f411ceu6.h"
 /*** Define and Macros ***/
 #define USART6_RX_BUFFER_SIZE 2049
 #define USART6_TX_BUFFER_SIZE 2049
-/*** USART 6 Callback TypeDef ***/
-typedef struct {
-	void (*cts)(void);
-	void (*lbd)(void);
-	void (*txe)(void);
-	void (*tc)(void);
-	void (*rxne)(void);
-	void (*idle)(void);
-	void (*ore)(void);
-	void (*ne)(void);
-	void (*fe)(void);
-	void (*pe)(void);
-}STM32FXXX_USART6_CallBack;
 /*** USART 6 Handler TypeDef ***/
 typedef const struct {
 	char* rxbuff;
 	char* txbuff;
-	/*** Callback ***/
-	STM32FXXX_USART6_CallBack* callback;
-	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
-	void (*nvic)(uint8_t state);
-	/*** Other ***/
 	void (*wordlength)(uint8_t wordlength);
 	void (*stopbits)(double stopbits);
 	void (*samplingmode)(uint8_t samplingmode, uint32_t baudrate);
@@ -60,14 +35,6 @@ typedef const struct {
 	void (*receive_rxstring)(char* rx, size_t size, const char* endl);
 	void (*start)(void);
 	void (*stop)(void);
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_USART6_Handler;
 
 STM32FXXX_USART6_Handler*  usart6(void);

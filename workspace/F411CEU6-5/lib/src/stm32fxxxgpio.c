@@ -24,7 +24,7 @@ void GPIOA_clock(uint8_t enable)
 }
 void GPIOA_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -35,14 +35,14 @@ void GPIOA_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOA_otype(uint8_t pin, uint8_t otype)
 {
-    if(pin < WORD_BITS && otype < TWO){
+    if(pin < DBYTE_BITS && otype < TWO){
     	GPIOA->OTYPER &= ~(1 << pin);
     	GPIOA->OTYPER |= ( otype << pin );
     }
 }
 void GPIOA_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -53,7 +53,7 @@ void GPIOA_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOA_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -68,17 +68,17 @@ void GPIOA_set_hpins(uint16_t hpins)
 }
 void GPIOA_clear_hpins(uint16_t hpins)
 {
-	GPIOA->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOA->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOA_lck(uint16_t hpins){
 	GPIOA->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOA->LCKR & (1 << WORD_BITS)) {
+		if(GPIOA->LCKR & (1 << DBYTE_BITS)) {
 			status = 0;
 		}else {
-			GPIOA->LCKR |= 1 << WORD_BITS;
-			GPIOA->LCKR &= ~(1 << WORD_BITS);
-			GPIOA->LCKR |= 1 << WORD_BITS;
+			GPIOA->LCKR |= 1 << DBYTE_BITS;
+			GPIOA->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOA->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOA->LCKR;
 			status--;
 		}
@@ -87,11 +87,11 @@ void GPIOA_lck(uint16_t hpins){
 }
 void GPIOA_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-    	const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-    	const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+    	const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+    	const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
     	af &= BLOCK;
     	if(index < TWO){
@@ -104,7 +104,6 @@ void GPIOA_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOA_Handler stm32fxxx_gpioa_setup = {
     // V-table
-    .clock = GPIOA_clock,
     .moder = GPIOA_moder,
     .otype = GPIOA_otype,
     .ospeed = GPIOA_ospeed,
@@ -112,8 +111,7 @@ static STM32FXXX_GPIOA_Handler stm32fxxx_gpioa_setup = {
     .set_hpins = GPIOA_set_hpins,
     .clear_hpins = GPIOA_clear_hpins,
     .lck = GPIOA_lck,
-    .af = GPIOA_af
-	//.dev = dev
+    .af = GPIOA_af,
 };
 
 STM32FXXX_GPIOA_Handler* gpioa(void) { return &stm32fxxx_gpioa_setup; }
@@ -129,7 +127,7 @@ void GPIOB_clock(uint8_t enable)
 }
 void GPIOB_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -140,14 +138,14 @@ void GPIOB_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOB_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOB->OTYPER &= ~(1 << pin);
 		GPIOB->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOB_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -158,7 +156,7 @@ void GPIOB_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOB_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -173,17 +171,17 @@ void GPIOB_set_hpins(uint16_t hpins)
 }
 void GPIOB_clear_hpins(uint16_t hpins)
 {
-	GPIOB->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOB->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOB_lck(uint16_t hpins){
 	GPIOB->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOB->LCKR & (1 << WORD_BITS)) {
+		if(GPIOB->LCKR & (1 << DBYTE_BITS)) {
 			status = 0;
 		}else {
-			GPIOB->LCKR |= 1 << WORD_BITS;
-			GPIOB->LCKR &= ~(1 << WORD_BITS);
-			GPIOB->LCKR |= 1 << WORD_BITS;
+			GPIOB->LCKR |= 1 << DBYTE_BITS;
+			GPIOB->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOB->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOB->LCKR;
 			status--;
 		}
@@ -191,11 +189,11 @@ void GPIOB_lck(uint16_t hpins){
 }
 void GPIOB_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -208,7 +206,6 @@ void GPIOB_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOB_Handler stm32fxxx_gpiob_setup = {
     // V-table
-    .clock = GPIOB_clock,
     .moder = GPIOB_moder,
     .otype = GPIOB_otype,
     .ospeed = GPIOB_ospeed,
@@ -216,8 +213,7 @@ static STM32FXXX_GPIOB_Handler stm32fxxx_gpiob_setup = {
     .set_hpins = GPIOB_set_hpins,
     .clear_hpins = GPIOB_clear_hpins,
     .lck = GPIOB_lck,
-    .af = GPIOB_af
-	//.dev = dev
+    .af = GPIOB_af,
 };
 
 STM32FXXX_GPIOB_Handler* gpiob(void) { return &stm32fxxx_gpiob_setup; }
@@ -233,7 +229,7 @@ void GPIOC_clock(uint8_t enable)
 }
 void GPIOC_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -244,14 +240,14 @@ void GPIOC_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOC_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOC->OTYPER &= ~(1 << pin);
     	GPIOC->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOC_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -262,7 +258,7 @@ void GPIOC_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOC_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -277,17 +273,17 @@ void GPIOC_set_hpins(uint16_t hpins)
 }
 void GPIOC_clear_hpins(uint16_t hpins)
 {
-	GPIOC->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOC->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOC_lck(uint16_t hpins){
 	GPIOC->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOC->LCKR & (1 << WORD_BITS)) {
+		if(GPIOC->LCKR & (1 << DBYTE_BITS)) {
 			status = 0;
 		}else {
-			GPIOC->LCKR |= 1 << WORD_BITS;
-			GPIOC->LCKR &= ~(1 << WORD_BITS);
-			GPIOC->LCKR |= 1 << WORD_BITS;
+			GPIOC->LCKR |= 1 << DBYTE_BITS;
+			GPIOC->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOC->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOC->LCKR;
 			status--;
 		}
@@ -296,11 +292,11 @@ void GPIOC_lck(uint16_t hpins){
 }
 void GPIOC_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -313,7 +309,6 @@ void GPIOC_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOC_Handler stm32fxxx_gpioc_setup = {
     // V-table
-    .clock = GPIOC_clock,
     .moder = GPIOC_moder,
     .otype = GPIOC_otype,
     .ospeed = GPIOC_ospeed,
@@ -321,8 +316,7 @@ static STM32FXXX_GPIOC_Handler stm32fxxx_gpioc_setup = {
     .set_hpins = GPIOC_set_hpins,
     .clear_hpins = GPIOC_clear_hpins,
     .lck = GPIOC_lck,
-    .af = GPIOC_af
-	//.dev = dev
+    .af = GPIOC_af,
 };
 
 STM32FXXX_GPIOC_Handler* gpioc(void) { return &stm32fxxx_gpioc_setup; }
@@ -338,7 +332,7 @@ void GPIOD_clock(uint8_t enable)
 }
 void GPIOD_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -349,14 +343,14 @@ void GPIOD_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOD_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOD->OTYPER &= ~(1 << pin);
 		GPIOD->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOD_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -367,7 +361,7 @@ void GPIOD_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOD_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -382,17 +376,17 @@ void GPIOD_set_hpins(uint16_t hpins)
 }
 void GPIOD_clear_hpins(uint16_t hpins)
 {
-	GPIOD->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOD->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOD_lck(uint16_t hpins){
 	GPIOD->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOD->LCKR & (1 << WORD_BITS)) {
+		if(GPIOD->LCKR & (1 << DBYTE_BITS)) {
 			status = 0;
 		}else {
-			GPIOD->LCKR |= 1 << WORD_BITS;
-			GPIOD->LCKR &= ~(1 << WORD_BITS);
-			GPIOD->LCKR |= 1 << WORD_BITS;
+			GPIOD->LCKR |= 1 << DBYTE_BITS;
+			GPIOD->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOD->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOD->LCKR;
 			status--;
 		}
@@ -400,11 +394,11 @@ void GPIOD_lck(uint16_t hpins){
 }
 void GPIOD_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -417,7 +411,6 @@ void GPIOD_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOD_Handler stm32fxxx_gpiod_setup = {
     // V-table
-    .clock = GPIOD_clock,
     .moder = GPIOD_moder,
     .otype = GPIOD_otype,
     .ospeed = GPIOD_ospeed,
@@ -425,8 +418,7 @@ static STM32FXXX_GPIOD_Handler stm32fxxx_gpiod_setup = {
     .set_hpins = GPIOD_set_hpins,
     .clear_hpins = GPIOD_clear_hpins,
     .lck = GPIOD_lck,
-    .af = GPIOD_af
-	//.dev = dev
+    .af = GPIOD_af,
 };
 
 STM32FXXX_GPIOD_Handler* gpiod(void) { return &stm32fxxx_gpiod_setup; }
@@ -442,7 +434,7 @@ void GPIOE_clock(uint8_t enable)
 }
 void GPIOE_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -453,14 +445,14 @@ void GPIOE_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOE_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOE->OTYPER &= ~(1 << pin);
 		GPIOE->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOE_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -471,7 +463,7 @@ void GPIOE_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOE_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -486,17 +478,17 @@ void GPIOE_set_hpins(uint16_t hpins)
 }
 void GPIOE_clear_hpins(uint16_t hpins)
 {
-	GPIOE->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOE->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOE_lck(uint16_t hpins){
 	GPIOE->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOE->LCKR & (1 << WORD_BITS)) {
+		if(GPIOE->LCKR & (1 << DBYTE_BITS)) {
 			status = 0;
 		}else {
-			GPIOE->LCKR |= 1 << WORD_BITS;
-			GPIOE->LCKR &= ~(1 << WORD_BITS);
-			GPIOE->LCKR |= 1 << WORD_BITS;
+			GPIOE->LCKR |= 1 << DBYTE_BITS;
+			GPIOE->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOE->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOE->LCKR;
 			status--;
 		}
@@ -505,11 +497,11 @@ void GPIOE_lck(uint16_t hpins){
 }
 void GPIOE_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -522,7 +514,6 @@ void GPIOE_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOE_Handler stm32fxxx_gpioe_setup = {
     // V-table
-    .clock = GPIOE_clock,
     .moder = GPIOE_moder,
     .otype = GPIOE_otype,
     .ospeed = GPIOE_ospeed,
@@ -530,8 +521,7 @@ static STM32FXXX_GPIOE_Handler stm32fxxx_gpioe_setup = {
     .set_hpins = GPIOE_set_hpins,
     .clear_hpins = GPIOE_clear_hpins,
     .lck = GPIOE_lck,
-    .af = GPIOE_af
-	//.dev = dev
+    .af = GPIOE_af,
 };
 
 STM32FXXX_GPIOE_Handler* gpioe(void) { return &stm32fxxx_gpioe_setup; }
@@ -548,7 +538,7 @@ void GPIOF_clock(uint8_t enable)
 }
 void GPIOF_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -559,14 +549,14 @@ void GPIOF_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOF_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOF->OTYPER &= ~(1 << pin);
 		GPIOF->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOF_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -577,7 +567,7 @@ void GPIOF_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOF_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -592,17 +582,17 @@ void GPIOF_set_hpins(uint16_t hpins)
 }
 void GPIOF_clear_hpins(uint16_t hpins)
 {
-	GPIOF->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOF->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOF_lck(uint16_t hpins){
 	GPIOF->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOF->LCKR & (1 << WORD_BITS)) {
+		if(GPIOF->LCKR & (1 << DBYTE_BITS)) {
 			status = ZERO;
 		}else {
-			GPIOF->LCKR |= 1 << WORD_BITS;
-			GPIOF->LCKR &= ~(1 << WORD_BITS);
-			GPIOF->LCKR |= 1 << WORD_BITS;
+			GPIOF->LCKR |= 1 << DBYTE_BITS;
+			GPIOF->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOF->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOF->LCKR;
 			status--;
 		}
@@ -611,11 +601,11 @@ void GPIOF_lck(uint16_t hpins){
 }
 void GPIOF_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -628,7 +618,6 @@ void GPIOF_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOF_Handler stm32fxxx_gpiof_setup = {
     // V-table
-    .clock = GPIOF_clock,
     .moder = GPIOF_moder,
     .otype = GPIOF_otype,
     .ospeed = GPIOF_ospeed,
@@ -636,8 +625,7 @@ static STM32FXXX_GPIOF_Handler stm32fxxx_gpiof_setup = {
     .set_hpins = GPIOF_set_hpins,
     .clear_hpins = GPIOF_clear_hpins,
     .lck = GPIOF_lck,
-    .af = GPIOF_af
-	//.dev = dev
+    .af = GPIOF_af,
 };
 
 STM32FXXX_GPIOF_Handler* gpiof(void) { return &stm32fxxx_gpiof_setup; }
@@ -653,7 +641,7 @@ void GPIOG_clock(uint8_t enable)
 }
 void GPIOG_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -664,14 +652,14 @@ void GPIOG_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOG_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOG->OTYPER &= ~(1 << pin);
 		GPIOG->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOG_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -682,7 +670,7 @@ void GPIOG_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOG_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -697,17 +685,17 @@ void GPIOG_set_hpins(uint16_t hpins)
 }
 void GPIOG_clear_hpins(uint16_t hpins)
 {
-	GPIOG->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOG->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOG_lck(uint16_t hpins){
 	GPIOG->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOG->LCKR & (1 << WORD_BITS)) {
+		if(GPIOG->LCKR & (1 << DBYTE_BITS)) {
 			status = ZERO;
 		}else {
-			GPIOG->LCKR |= 1 << WORD_BITS;
-			GPIOG->LCKR &= ~(1 << WORD_BITS);
-			GPIOG->LCKR |= 1 << WORD_BITS;
+			GPIOG->LCKR |= 1 << DBYTE_BITS;
+			GPIOG->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOG->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOG->LCKR;
 			status--;
 		}
@@ -716,11 +704,11 @@ void GPIOG_lck(uint16_t hpins){
 }
 void GPIOG_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -733,7 +721,6 @@ void GPIOG_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOG_Handler stm32fxxx_gpiog_setup = {
     // V-table
-    .clock = GPIOG_clock,
     .moder = GPIOG_moder,
     .otype = GPIOG_otype,
     .ospeed = GPIOG_ospeed,
@@ -741,8 +728,7 @@ static STM32FXXX_GPIOG_Handler stm32fxxx_gpiog_setup = {
     .set_hpins = GPIOG_set_hpins,
     .clear_hpins = GPIOG_clear_hpins,
     .lck = GPIOG_lck,
-    .af = GPIOG_af
-	//.dev = dev
+    .af = GPIOG_af,
 };
 
 STM32FXXX_GPIOG_Handler* gpiog(void) { return &stm32fxxx_gpiog_setup; }
@@ -759,7 +745,7 @@ void GPIOH_clock(uint8_t enable)
 }
 void GPIOH_moder( uint8_t pin, uint8_t mode )
 {
-	if(pin < WORD_BITS && mode < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && mode < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint8_t Pos = pin * BLOCK_SIZE;
@@ -770,14 +756,14 @@ void GPIOH_moder( uint8_t pin, uint8_t mode )
 }
 void GPIOH_otype(uint8_t pin, uint8_t otype)
 {
-	if(pin < WORD_BITS && otype < TWO){
+	if(pin < DBYTE_BITS && otype < TWO){
 		GPIOH->OTYPER &= ~(1 << pin);
 		GPIOH->OTYPER |= ( otype << pin );
 	}
 }
 void GPIOH_ospeed(uint8_t pin, uint8_t ospeed)
 {
-	if(pin < WORD_BITS && ospeed < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && ospeed < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
     	const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
     	const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -788,7 +774,7 @@ void GPIOH_ospeed(uint8_t pin, uint8_t ospeed)
 }
 void GPIOH_pupd(uint8_t pin, uint8_t pupd)
 {
-	if(pin < WORD_BITS && pupd < NIBBLE_BITS){
+	if(pin < DBYTE_BITS && pupd < NIBBLE_BITS){
 		const uint8_t BLOCK_SIZE = TWO;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
 		const uint16_t Pos = (pin * BLOCK_SIZE);
@@ -803,17 +789,17 @@ void GPIOH_set_hpins(uint16_t hpins)
 }
 void GPIOH_clear_hpins(uint16_t hpins)
 {
-	GPIOH->BSRR = (uint32_t)(hpins << WORD_BITS);
+	GPIOH->BSRR = (uint32_t)(hpins << DBYTE_BITS);
 }
 void GPIOH_lck(uint16_t hpins){
 	GPIOH->LCKR = hpins;
 	for(uint8_t status = TWO; status; ) {
-		if(GPIOH->LCKR & (1 << WORD_BITS)) {
+		if(GPIOH->LCKR & (1 << DBYTE_BITS)) {
 			status = ZERO;
 		}else {
-			GPIOH->LCKR |= 1 << WORD_BITS;
-			GPIOH->LCKR &= ~(1 << WORD_BITS);
-			GPIOH->LCKR |= 1 << WORD_BITS;
+			GPIOH->LCKR |= 1 << DBYTE_BITS;
+			GPIOH->LCKR &= ~(1 << DBYTE_BITS);
+			GPIOH->LCKR |= 1 << DBYTE_BITS;
 			(void)GPIOH->LCKR;
 			status--;
 		}
@@ -822,11 +808,11 @@ void GPIOH_lck(uint16_t hpins){
 }
 void GPIOH_af(uint8_t pin, uint8_t af)
 {
-	if(pin < WORD_BITS && af < WORD_BITS){
+	if(pin < DBYTE_BITS && af < DBYTE_BITS){
 		const uint8_t BLOCK_SIZE = NIBBLE_BITS;
 		const uint8_t BLOCK = (1 << BLOCK_SIZE) - 1;
-		const uint8_t index = (pin * BLOCK_SIZE) / DWORD_BITS;
-		const uint16_t Pos = (pin * BLOCK_SIZE) % DWORD_BITS;
+		const uint8_t index = (pin * BLOCK_SIZE) / WORD_BITS;
+		const uint16_t Pos = (pin * BLOCK_SIZE) % WORD_BITS;
 
 		af &= BLOCK;
 		if(index < TWO){
@@ -839,7 +825,6 @@ void GPIOH_af(uint8_t pin, uint8_t af)
 /*** HANDLER ***/
 static STM32FXXX_GPIOH_Handler stm32fxxx_gpioh_setup = {
     // V-table
-    .clock = GPIOH_clock,
     .moder = GPIOH_moder,
     .otype = GPIOH_otype,
     .ospeed = GPIOH_ospeed,
@@ -847,8 +832,7 @@ static STM32FXXX_GPIOH_Handler stm32fxxx_gpioh_setup = {
     .set_hpins = GPIOH_set_hpins,
     .clear_hpins = GPIOH_clear_hpins,
     .lck = GPIOH_lck,
-    .af = GPIOH_af
-	//.dev = dev
+    .af = GPIOH_af,
 };
 
 STM32FXXX_GPIOH_Handler* gpioh(void) { return &stm32fxxx_gpioh_setup; }

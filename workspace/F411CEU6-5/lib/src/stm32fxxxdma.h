@@ -11,11 +11,7 @@ Comment:
 	#define STM32FXXXDMA_H
 
 /*** Library ***/
-//#if defined (STM32F411xE)
-	#include "stm32f411ceu6.h"
-//#elif defined(STM32F446xx)
-//	#include "stm32f446re.h"
-//#endif
+#include "stm32f411ceu6.h"
 /*** DMA Bit Mapping TypeDef ***/
 // SR
 typedef struct
@@ -79,7 +75,6 @@ typedef struct
 	void (*m0a)(volatile uint32_t mem0_addr);
 	void (*m1a)(volatile uint32_t mem1_addr);
 	STM32FXXX_DMA_STREAM_fcr* fcr;
-	void (*nvic)(uint8_t state);
 }STM32FXXX_DMA_Streamx;
 // DMA
 typedef struct
@@ -88,16 +83,7 @@ typedef struct
 	/*** Bit Mapping ***/
 	STM32FXXX_DMA_sr* sr;
 	/*** Clock and Nvic ***/
-	void (*clock)(uint8_t state);
 	STM32FXXX_DMA_func* func;
-
-#if defined(STM32F411CEU6_H)
-	STM32_DEVICE* (*dev)(void);
-#elif defined(STM32F446RE_H)
-	STM32F446RE_Instance* (*dev)(void);
-#else
-	void* (*dev)(void);
-#endif
 }STM32FXXX_DMA_Handler, STM32FXXX_DMA1_Handler, STM32FXXX_DMA2_Handler;
 /*************************************/
 /*************************************/

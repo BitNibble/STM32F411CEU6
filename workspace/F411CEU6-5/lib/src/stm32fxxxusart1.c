@@ -19,27 +19,37 @@ volatile uint16_t usart1_rx_index = 0;
 static char usart1_tx_buffer[USART1_TX_BUFFER_SIZE + 1] = {0};
 volatile uint16_t usart1_tx_index = 0;
 static uint8_t usart1_flag = 0;
+
+void USART1_CallBack_CTS(void);
+void USART1_CallBack_LBD(void);
+void USART1_CallBack_TXE(void);
+void USART1_CallBack_TC(void);
+void USART1_CallBack_RXNE(void);
+void USART1_CallBack_IDLE(void);
+void USART1_CallBack_ORE(void);
+
 /*** USART Procedure & Function Definition ***/
 /*** Default Init ***/
 void USART1_defualt_init(void)
 {
-    usart1()->clock(1);
+	dev()->run->enable_peripheral(GPIOA);
+    dev()->run->enable_peripheral(USART1);
 
     // GPIO config
-    gpio()->moder(dev()->gpioa, 9, MODE_AF);
-    gpio()->moder(dev()->gpioa,10, MODE_AF);
+    gpio()->moder(dev()->gpio->a, 9, MODE_AF);
+    gpio()->moder(dev()->gpio->a,10, MODE_AF);
 
-    gpio()->af(dev()->gpioa, 9, 7);
-    gpio()->af(dev()->gpioa, 10, 7);
+    gpio()->af(dev()->gpio->a, 9, 7);
+    gpio()->af(dev()->gpio->a, 10, 7);
 
-    gpio()->ospeed(dev()->gpioa, 9, 3);
-    gpio()->ospeed(dev()->gpioa, 10, 3);
+    gpio()->ospeed(dev()->gpio->a, 9, 3);
+    gpio()->ospeed(dev()->gpio->a, 10, 3);
 
-    gpio()->otype(dev()->gpioa, 9, 0);
-    gpio()->otype(dev()->gpioa, 10, 0);
+    gpio()->otype(dev()->gpio->a, 9, 0);
+    gpio()->otype(dev()->gpio->a, 10, 0);
 
-    gpio()->pupd(dev()->gpioa, 9, 0);   // TX no pull
-    gpio()->pupd(dev()->gpioa, 10, 2);  // RX pull-up (REQUIRED)
+    gpio()->pupd(dev()->gpio->a, 9, 0);   // TX no pull
+    gpio()->pupd(dev()->gpio->a, 10, 2);  // RX pull-up (REQUIRED)
 
     // Baud rate / sampling
     usart1()->samplingmode(0, 38400);
@@ -49,10 +59,18 @@ void USART1_defualt_init(void)
     usart1()->rx(1);
     usart1()->start();     // clears SR internally
 
+    irq()->uart->usart1->cts = USART1_CallBack_CTS;
+    irq()->uart->usart1->lbd = USART1_CallBack_LBD;
+    irq()->uart->usart1->txe = USART1_CallBack_TXE;
+    irq()->uart->usart1->tc	 = USART1_CallBack_TC;
+    irq()->uart->usart1->rxne = USART1_CallBack_RXNE;
+    irq()->uart->usart1->idle = USART1_CallBack_IDLE;
+    irq()->uart->usart1->ore = USART1_CallBack_ORE;
+
     // THEN enable interrupts
     usart1()->tx_einterrupt(1);
     usart1()->rx_neinterrupt(1);
-    usart1()->nvic(1);
+    dev()->run->enable_irq(USART1_IRQn);
 }
 /*** USART1 ***/
 void USART1_Clock( uint8_t state )
@@ -61,7 +79,7 @@ void USART1_Clock( uint8_t state )
 }
 void USART1_Nvic( uint8_t state )
 {
-	if(state){ exe()->write_bit_block_value(NVIC->ISER, 1, USART1_IRQn, 1); }else{ exe()->write_bit_block_value(NVIC->ICER, 1, USART1_IRQn, 1); }
+	if(state){ exe()->write_bit_block(NVIC->ISER, 1, USART1_IRQn, 1); }else{ exe()->write_bit_block(NVIC->ICER, 1, USART1_IRQn, 1); }
 }
 void USART1_WordLength(uint8_t wordlength) {
     // Clear the M bit to reset word length
@@ -88,7 +106,7 @@ void USART1_StopBits(double stopbits) {
     }
 }
 */
-void USART1_StopBits( USART_StopBits_t stop)
+void USART1_StopBits( uint8_t stop)
 {
     USART1->CR2 &= ~(3U << 12);
     USART1->CR2 |= ((uint32_t)stop << 12);
@@ -104,7 +122,7 @@ void USART1_SamplingMode(uint8_t samplingmode, uint32_t baudrate)
     }
 
     // 2) Select proper peripheral clock
-    uint32_t pclk = get_pclk2();
+    uint32_t pclk = dev()->get->pclk2();
     //if (usart == USART1 || usart == USART6)
         //pclk = get_pclk2();
     //else
@@ -231,8 +249,9 @@ void USART1_TransmitChar(char c) {
 }
 char USART1_ReceiveChar(void) {
     while (!(USART1->SR & USART_SR_RXNE)); // Wait until RX is ready
-    return USART1_GetChar();	// Return the received character
     USART1->CR1 &= ~USART_CR1_RXNEIE;
+    return USART1_GetChar();	// Return the received character
+    //USART1->CR1 &= ~USART_CR1_RXNEIE;
 }
 void USART1_RxFlush(void) {
 	usart1_rx_index = 0;
@@ -320,7 +339,7 @@ void USART1_CallBack_TXE(void){
 }
 void USART1_CallBack_TC(void){
 	// Transmission complete
-	USART1->DR = 0; // Write to DR to clear TC flag
+	//USART1->DR = 0; // Write to DR to clear TC flag
 	// Optionally disable TC interrupt if no further action is needed
 	USART1->CR1 &= ~USART_CR1_TCIE;
 }
@@ -347,28 +366,10 @@ void USART1_CallBack_ORE(void){
 	// Handle overrun error (e.g., discard data)
 }
 
-/*** USART1 INIC Procedure & Function Definition ***/
-static STM32FXXX_USART1_CallBack USART1_callback_setup = {
-		.cts = USART1_CallBack_CTS,
-		.lbd = USART1_CallBack_LBD,
-		.txe = USART1_CallBack_TXE,
-		.tc = USART1_CallBack_TC,
-		.rxne = USART1_CallBack_RXNE,
-		.idle = USART1_CallBack_IDLE,
-		.ore = USART1_CallBack_ORE,
-		.ne = NULL,
-		.fe = NULL,
-		.pe = NULL
-};
-
 /************************/
 /**** USART1 HANDLER ****/
 /************************/
 static STM32FXXX_USART1_Handler stm32fxxx_usart1_setup = {
-	// V-table
-	.clock = USART1_Clock,
-	.nvic = USART1_Nvic,
-	// Config
 	.inic = USART1_defualt_init,
 	.wordlength = USART1_WordLength,
 	.stopbits = USART1_StopBits,
@@ -395,72 +396,9 @@ static STM32FXXX_USART1_Handler stm32fxxx_usart1_setup = {
 	.tx_index = USART1_tx_index,
 	.start = USART1_start,
 	.stop = USART1_stop,
-	// Callback
-	.callback = &USART1_callback_setup
 };
 
 STM32FXXX_USART1_Handler*  usart1(void){ return (STM32FXXX_USART1_Handler*) &stm32fxxx_usart1_setup; }
-
-/*** Interrupt handler for USART1 ***/
-void USART1_IRQHandler(void) {
-	STM32FXXX_USART1_CallBack* cb = &USART1_callback_setup;
-	// Check for CTS flag (if hardware flow control is enabled)
-	if (is_USART1_SR_CTS()) {
-		if(cb->cts){ cb->cts(); }
-	}
-	// Check for LIN Break Detection (if LIN mode is enabled)
-	if (is_USART1_SR_LBD()) {
-		if(cb->lbd){ cb->lbd(); }
-	}
-
-	if(is_USART1_CR1_TXEIE()) {
-		if(is_USART1_SR_TXE()) {
-			if(cb->txe){ cb->txe(); }
-		}
-	}
-
-	if(is_USART1_CR1_TCIE()) {
-		// Check if the TC (Transmission Complete) flag is set
-		if (is_USART1_SR_TC()) {
-			if(cb->tc){ cb->tc(); }
-		}
-	}
-
-	if(is_USART1_SR_RXNE()) {
-		if(cb->rxne){ cb->rxne(); }
-	}
-    // Check for IDLE line detection
-    if (is_USART1_SR_IDLE()) {
-        if(cb->idle){ cb->idle(); }
-    }
-    // Error handling (Overrun, Noise, Framing, Parity)
-    if (is_USART1_SR_ORE()) {
-    	if(cb->ore){ cb->ore(); }
-    }
-    if (is_USART1_SR_NE()) {
-    	// Noise error: Handle noise (e.g., log or recover from error)
-    	USART1->SR &= ~USART_SR_NE;
-    	if (cb->ne) { cb->ne(); }
-    }
-    if (is_USART1_SR_FE()) {
-    	// Framing error: Handle framing issues (e.g., re-sync communication)
-    	USART1->SR &= ~USART_SR_FE;
-    	if (cb->fe) { cb->fe(); }
-    }
-    if (is_USART1_SR_PE()) {
-    	// Parity error: Handle parity mismatch (e.g., request retransmission)
-    	USART1->SR &= ~USART_SR_PE;
-    	if (cb->pe) { cb->pe(); }
-    }
-    // Optionally reset USART or take corrective action based on error type
-	/***/
-    // Wakeup from STOP mode (if enabled and used)
-    //if (sr & USART_SR_WU) {
-        // Clear wakeup flag by writing a 0
-        //USART1->SR &= ~USART_SR_WU;
-        // Handle wakeup event (e.g., resume communication)
-    //}
-}
 
 /*** EOF ***/
 

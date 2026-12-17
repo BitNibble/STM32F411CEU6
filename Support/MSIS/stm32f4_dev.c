@@ -478,5 +478,6 @@ static STM32_DEVICE device = {
 };
 /*** DEV ACCESSOR FUNCTION */
 STM32_DEVICE dev(void) { return &device; }
+
 /*** EOF ***/
 

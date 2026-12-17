@@ -41,8 +41,6 @@ typedef const struct
 	void (*hselect)(uint8_t sysclk);
 	void (*lenable)(uint8_t lclock);
 	void (*lselect)(uint8_t lclock);
-	/*** NVIC ***/
-	void (*nvic)(uint8_t state);
 }STM32FXXX_RCC_HANDLER;
 
 STM32FXXX_RCC_HANDLER* rcc(void);

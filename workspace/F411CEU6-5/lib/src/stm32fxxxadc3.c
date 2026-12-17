@@ -37,15 +37,9 @@ void ADC3_stop(void)
 }
 
 /*** ADC3 ***/
-static ADC3_Callback ADC3_callback_setup = {0};
-
 static STM32FXXX_ADC3_Handler stm32fxxx_adc3_setup = {
-	.clock = ADC3_Clock,
-	.nvic = ADC3_Nvic,
 	.start = ADC3_start,
 	.stop = ADC3_stop,
-	.callback = &ADC3_callback_setup,
-	.dev = dev
 };
 
 STM32FXXX_ADC3_Handler* adc3(void){ return (STM32FXXX_ADC3_Handler*) &stm32fxxx_adc3_setup; }

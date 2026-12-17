@@ -1,4 +1,4 @@
-/****************************************************************
+ /****************************************************************
 Title:    A simple Clock
 Author:   <sergio.salazar.santos@gmail.com>
 License:  GNU General Public License
@@ -47,10 +47,10 @@ int main(void) {
     rtc()->inic();
 
     char state[12];
-    adc1()->clock(1);
-    gpioa()->clock(1);
-    gpiob()->clock(1); // lcd0
-    gpioc()->clock(1); // gpioc13
+    dev()->run->enable_peripheral(ADC1);
+    dev()->run->enable_peripheral(GPIOA);
+    dev()->run->enable_peripheral(GPIOB);
+    dev()->run->enable_peripheral(GPIOC);
 
     EXPLODE_Handler PA = EXPLODE_enable();
     EXPLODE_Handler seconds = EXPLODE_enable();
@@ -66,24 +66,24 @@ int main(void) {
     uint16_t incr_0 = 0;
     uint8_t skip_0 = 0;
 
-    ST7789 lcd1 = st7789_enable(dev()->spi1, 2, 3, 4, NULL);
-    gpioc()->moder(13, 1);
-    gpioa()->moder(0, 0);
-    gpioa()->pupd(0, 1);
+    ST7789_Handle lcd1 = st7789_enable(dev()->spi->spi1, 2, 3, 4, NULL);
+    gpio()->moder(GPIOC, 1, 13);
+    gpio()->moder(GPIOA, 0, 0);
+    gpio()->pupd(GPIOA, 1, 0);
     adc1()->temperature_setup();
 
     char vecD[8]; // for calendar date
     char vecT[8]; // for calendar time
 
-    dev()->gpioc->BSRR = GPIO_BSRR_BS13; // Restored BSRR casing
-    lcd1.start(&lcd1.par);
-    lcd1.boot_screen(&lcd1.par, BG_COLOUR);
-    lcd1.draw_circle(&lcd1.par, 210, 210, 15, ST77XX_CYAN);
-    lcd1.draw_star5(&lcd1.par, 210, 210, 15, 5, ST77XX_GOLD);
-    lcd1.stop(&lcd1.par);
+    dev()->gpio->c->BSRR = GPIO_BSRR_BS13; // Restored BSRR casing
+    lcd1.run->start(&lcd1.par);
+    lcd1.run->fill_screen(&lcd1.par, BG_COLOUR);
+    lcd1.run->draw_circle(&lcd1.par, 210, 210, 15, ST77XX_CYAN);
+    lcd1.run->draw_star5(&lcd1.par, 210, 210, 15, 5, ST77XX_GOLD);
+    lcd1.run->stop(&lcd1.par);
 
     while (1) {
-        PA.update(&PA.par, dev()->gpioa->IDR); // Restored IDR casing
+        PA.update(&PA.par, dev()->gpio->a->IDR); // Restored IDR casing
 
         switch (Menu.var) {
             case 0:
@@ -246,9 +246,9 @@ int main(void) {
                         n_sample = ADC_SAMPLE;
                         adc_value.var /= ADC_SAMPLE;
                         snprintf(str, 8, "%.1f C", exe()->calculate_temperature(adc_value.var));
-                        lcd1.start(&lcd1.par);
-                        lcd1.drawstring16x24_size(&lcd1.par, str, 130, 40, ST77XX_MAGENTA, BG_COLOUR, 8);
-                        lcd1.stop(&lcd1.par);
+                        lcd1.run->start(&lcd1.par);
+                        lcd1.run->drawstring16x24_size(&lcd1.par, str, 130, 40, ST77XX_MAGENTA, BG_COLOUR, 8);
+                        lcd1.run->stop(&lcd1.par);
                         adc_value.var = 0;
                     }
                 }
@@ -269,19 +269,19 @@ int main(void) {
         rtc()->tr2vec(vecT);
 
         if (seconds.update(&seconds.par, vecT[5])) {
-            gpio()->toggle_hpin(dev()->gpioc, (1 << 13));
+            gpio()->toggle_hpin(dev()->gpio->c, (1 << 13));
 
-            lcd1.start(&lcd1.par);
-            lcd1.drawstring16x24_size(&lcd1.par, state, 10, 10, ST77XX_BLUE, BG_COLOUR, 12);
+            lcd1.run->start(&lcd1.par);
+            lcd1.run->drawstring16x24_size(&lcd1.par, state, 10, 10, ST77XX_BLUE, BG_COLOUR, 12);
 
             func()->format_string(str, 32, "%d%d-%d%d-20%d%d", vecD[5], vecD[6], vecD[3], vecD[4], vecD[0], vecD[1]);
-            lcd1.drawstring16x24(&lcd1.par, str, 10, 150, ST77XX_GREEN, BG_COLOUR);
+            lcd1.run->drawstring16x24(&lcd1.par, str, 10, 150, ST77XX_GREEN, BG_COLOUR);
 
-            lcd1.drawstring12x16_size(&lcd1.par, (char*)WeekDay_String(vecD[2]), 10, 200, ST77XX_GREEN, BG_COLOUR, 7);
+            lcd1.run->drawstring12x16_size(&lcd1.par, (char*)WeekDay_String(vecD[2]), 10, 200, ST77XX_GREEN, BG_COLOUR, 7);
 
             func()->format_string(str, 32, "%d%d:%d%d:%d%d", vecT[0], vecT[1], vecT[2], vecT[3], vecT[4], vecT[5]);
-            lcd1.drawstring24x48_size(&lcd1.par, str, 15, 70, ST77XX_WHITE, BG_COLOUR, 8);
-            lcd1.stop(&lcd1.par);
+            lcd1.run->drawstring24x48_size(&lcd1.par, str, 15, 70, ST77XX_WHITE, BG_COLOUR, 8);
+            lcd1.run->stop(&lcd1.par);
         }
     }
 }
