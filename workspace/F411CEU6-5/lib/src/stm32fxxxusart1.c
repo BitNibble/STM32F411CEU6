@@ -30,7 +30,7 @@ void USART1_CallBack_ORE(void);
 
 /*** USART Procedure & Function Definition ***/
 /*** Default Init ***/
-void USART1_defualt_init(void)
+void USART1_defualt_init_V1(void)
 {
 	dev()->run->enable_peripheral(GPIOA);
     dev()->run->enable_peripheral(USART1);
@@ -49,7 +49,8 @@ void USART1_defualt_init(void)
     gpio()->otype(dev()->gpio->a, 0, 10);
 
     gpio()->pupd(dev()->gpio->a, 0, 9);   // TX no pull
-    gpio()->pupd(dev()->gpio->a, 2, 10);  // RX pull-up (REQUIRED)
+    //gpio()->pupd(dev()->gpio->a, 2, 10);  // RX pull-up (REQUIRED)
+    gpio()->pupd(dev()->gpio->a, 1, 10);  // RX pull-up (REQUIRED)
 
     // Baud rate / sampling
     usart1()->samplingmode(0, 38400);
@@ -72,6 +73,51 @@ void USART1_defualt_init(void)
     usart1()->rx_neinterrupt(1);
     dev()->run->enable_irq(USART1_IRQn);
 }
+
+void USART1_defualt_init(void)
+{
+    dev()->run->enable_peripheral(GPIOA);
+    dev()->run->enable_peripheral(USART1);
+
+    // GPIO config: (GPIO, value, pin)
+    gpio()->moder(dev()->gpio->a, MODE_AF, 9);
+    gpio()->moder(dev()->gpio->a, MODE_AF, 10);
+
+    gpio()->af(dev()->gpio->a, 7, 9);
+    gpio()->af(dev()->gpio->a, 7, 10);
+
+    gpio()->ospeed(dev()->gpio->a, 3, 9);
+    gpio()->ospeed(dev()->gpio->a, 3, 10);
+
+    gpio()->otype(dev()->gpio->a, 0, 9);
+    gpio()->otype(dev()->gpio->a, 0, 10);
+
+    gpio()->pupd(dev()->gpio->a, 0, 9);   // TX no pull
+    gpio()->pupd(dev()->gpio->a, 1, 10);  // RX pull-up
+
+    // Register callbacks BEFORE enabling interrupts
+    irq()->uart->usart1->cts  = USART1_CallBack_CTS;
+    irq()->uart->usart1->lbd  = USART1_CallBack_LBD;
+    irq()->uart->usart1->txe  = USART1_CallBack_TXE;
+    irq()->uart->usart1->tc   = USART1_CallBack_TC;
+    irq()->uart->usart1->rxne = USART1_CallBack_RXNE;
+    irq()->uart->usart1->idle = USART1_CallBack_IDLE;
+    irq()->uart->usart1->ore  = USART1_CallBack_ORE;
+
+    // Baud rate / sampling
+    usart1()->samplingmode(0, 38400);
+
+    // Enable USART core FIRST
+    usart1()->tx(1);
+    usart1()->rx(1);
+    usart1()->start();
+
+    // Enable ONLY RXNE interrupt (TXEIE is enabled on demand by transmit_string)
+    usart1()->rx_neinterrupt(1);
+
+    dev()->run->enable_irq(USART1_IRQn);
+}
+
 /*** USART1 ***/
 void USART1_Clock( uint8_t state )
 {
@@ -265,11 +311,17 @@ void USART1_TxFlush(void) {
 	usart1_tx_buffer[0] = 0;
 	//memset( usart1_tx_buffer, 0, USART1_TX_BUFFER_SIZE );
 }
-void USART1_TransmitString(const char *str) {
+void USART1_TransmitString_V1(const char *str) {
 	USART1_TxFlush();
     // Copy the string into the transmit buffer
     strncpy( (char *)usart1_tx_buffer, str, USART1_TX_BUFFER_SIZE ); // Ensure tx_buffer is big enough
     // Enable the TXE interrupt to start sending data
+    USART1_Tx_EInterrupt(1);
+}
+void USART1_TransmitString(const char *str) {
+    while (USART1->CR1 & USART_CR1_TXEIE); // Wait for active TX interrupt stream to finish
+    USART1_TxFlush();
+    strncpy((char *)usart1_tx_buffer, str, USART1_TX_BUFFER_SIZE);
     USART1_Tx_EInterrupt(1);
 }
 void USART1_ReceiveString(char* oneshot, char* rx, size_t size, const char* endl) {

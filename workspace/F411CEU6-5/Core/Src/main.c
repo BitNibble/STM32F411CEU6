@@ -30,6 +30,11 @@ PA2 - CS
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "stm32fxxxusart1.h"
+
+char bt_oneshot[32] = {0};
+char bt_rx[32]      = {0};
+
 
 #define ADC_DELAY 16
 #define ADC_SAMPLE 128
@@ -71,8 +76,10 @@ int main(void) {
     //rtc()->inic();
 
     gpio()->moder(GPIOC, 1, 13);
-    gpio()->moder(GPIOA, 0, 0);
+    gpio()->moder(GPIOA, MODE_INPUT, 0);
     gpio()->pupd(GPIOA, 1, 0);
+    dev()->gpio->a->ODR |= 1;
+
     adc1()->temperature_setup();
 
     char vecD[8]; // for calendar date
@@ -85,8 +92,34 @@ int main(void) {
     lcd1.run->draw_star5(&lcd1.par, 210, 210, 15, 5, ST77XX_GOLD);
     lcd1.run->stop(&lcd1.par);
 
+    usart1()->inic();
+    //usart1()->samplingmode(0, 9600); // Comment out if your HC-05 is configured for 38400
+    //usart1()->transmit_string("STM32F411 Ready\r\n");
+
+
     while (1) {
         PA.update(&PA.par, dev()->gpio->a->IDR); // Restored IDR casing
+
+        /* Poll for newline-terminated string from HC-05*/
+        usart1()->receive_string(bt_oneshot, bt_rx, sizeof(bt_rx), "\n");
+        if (bt_oneshot[0] != '\0') {
+            // Strip optional '\r' if terminal sends CRLF
+            size_t len = strlen(bt_oneshot);
+            if (len > 0 && bt_oneshot[len - 1] == '\r') {
+                bt_oneshot[len - 1] = '\0';
+            }
+
+            // Echo back to Bluetooth terminal
+            usart1()->transmit_string("Echo: ");
+            usart1()->transmit_string(bt_oneshot);
+            usart1()->transmit_string("\r\n");
+
+            // Display received text on ST7789 (below weekday at y = 220)
+            lcd1.run->start(&lcd1.par);
+            lcd1.run->drawstring12x16_size(&lcd1.par, bt_oneshot, 10, 220, ST77XX_CYAN, BG_COLOUR, 16);
+            lcd1.run->stop(&lcd1.par);
+        }
+        /***/
 
         switch (Menu.var) {
             case 0:
@@ -281,9 +314,11 @@ int main(void) {
             lcd1.run->drawstring16x24(&lcd1.par, str, 10, 150, ST77XX_GREEN, BG_COLOUR);
 
             lcd1.run->drawstring12x16_size(&lcd1.par, (char*)WeekDay_String(vecD[2]), 10, 200, ST77XX_GREEN, BG_COLOUR, 7);
+            //lcd1.run->drawstring12x16_size(&lcd1.par, func()->ui32toa(dev()->get->pclk2()), 10, 200, ST77XX_GREEN, BG_COLOUR, 10);
 
             func()->format_string(str, 32, "%d%d:%d%d:%d%d", vecT[0], vecT[1], vecT[2], vecT[3], vecT[4], vecT[5]);
             lcd1.run->drawstring24x48_size(&lcd1.par, str, 15, 70, ST77XX_WHITE, BG_COLOUR, 8);
+            //usart1()->transmit_string(str);
             lcd1.run->stop(&lcd1.par);
         }
     }
