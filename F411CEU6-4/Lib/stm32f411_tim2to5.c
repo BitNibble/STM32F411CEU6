@@ -1,0 +1,103 @@
+/******************************************************************************
+	STM32 XXX TIM 2 to 5
+Author:   <sergio.salazar.santos@gmail.com>
+License:  GNU General Public License
+Hardware: STM32-XXX
+Date:     22062023
+Comment:
+	
+*******************************************************************************/
+/*** File Library ***/
+#include <stm32f411_nvic.h>
+#include <stm32f411_tim2to5.h>
+
+/************/
+/*** TIM2 ***/
+/************/
+void TIM2_Clock(uint8_t state)
+{
+	if(state){RCC->APB1ENR |= (1 << RCC_APB1ENR_TIM2EN_Pos);}else{RCC->APB1ENR &= ~(1 << RCC_APB1ENR_TIM2EN_Pos);}
+}
+void TIM2_Nvic(uint8_t state)
+{ // 28
+	if(state){exe()->write_bit_block(NVIC->ISER, 1, TIM2_IRQn, 1);} else{exe()->write_bit_block(NVIC->ICER, 1, TIM2_IRQn, 1);}
+}
+void TIM2_start(void){ exe()->write_field(&TIM2->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,1); }
+void TIM2_stop(void){ exe()->write_field(&TIM2->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,0); }
+
+/*** TIM2 INIC Procedure & Function Definition ***/
+static STM32FXXX_TIM2_Handler stm32fxxx_tim2_setup = {
+	.start = TIM2_start,
+	.stop = TIM2_stop,
+};
+
+STM32FXXX_TIM2_Handler* tim2(void){ return (STM32FXXX_TIM2_Handler*) &stm32fxxx_tim2_setup;}
+
+/************/
+/*** TIM3 ***/
+/************/
+void TIM3_Clock(uint8_t state)
+{
+	if(state){RCC->APB1ENR |= (1 << RCC_APB1ENR_TIM3EN_Pos);}else{RCC->APB1ENR &= ~(1 << RCC_APB1ENR_TIM3EN_Pos);}
+}
+void TIM3_Nvic(uint8_t state)
+{ // 29
+	if(state){exe()->write_bit_block(NVIC->ISER, 1, TIM3_IRQn, 1);} else{exe()->write_bit_block(NVIC->ICER, 1, TIM3_IRQn, 1);}
+}
+void TIM3_start(void){ exe()->write_field(&TIM3->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,1); }
+void TIM3_stop(void){ exe()->write_field(&TIM3->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,0); }
+
+/*** TIM3 INIC Procedure & Function Definition ***/
+static STM32FXXX_TIM3_Handler stm32fxxx_tim3_setup = {
+	.start = TIM3_start,
+	.stop = TIM3_stop,
+};
+
+STM32FXXX_TIM3_Handler* tim3(void){ return (STM32FXXX_TIM3_Handler*) &stm32fxxx_tim3_setup;}
+
+/************/
+/*** TIM4 ***/
+/************/
+void TIM4_Clock(uint8_t state)
+{
+	if(state){RCC->APB1ENR |= (1 << RCC_APB1ENR_TIM4EN_Pos);}else{RCC->APB1ENR &= ~(1 << RCC_APB1ENR_TIM4EN_Pos);}
+}
+void TIM4_Nvic(uint8_t state)
+{ // 30
+	if(state){exe()->write_bit_block(NVIC->ISER, 1, TIM4_IRQn, 1);} else{exe()->write_bit_block(NVIC->ICER, 1, TIM4_IRQn, 1);}
+}
+void TIM4_start(void){ exe()->write_field(&TIM4->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,1); }
+void TIM4_stop(void){ exe()->write_field(&TIM4->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,0); }
+
+/*** TIM4 INIC Procedure & Function Definition ***/
+static STM32FXXX_TIM4_Handler stm32fxxx_tim4_setup = {
+	.start = TIM4_start,
+	.stop = TIM4_stop,
+};
+
+STM32FXXX_TIM4_Handler* tim4(void){ return (STM32FXXX_TIM4_Handler*) &stm32fxxx_tim4_setup;}
+
+/************/
+/*** TIM5 ***/
+/************/
+void TIM5_Clock(uint8_t state)
+{
+	if(state){RCC->APB1ENR |= (1 << RCC_APB1ENR_TIM5EN_Pos);}else{RCC->APB1ENR &= ~(1 << RCC_APB1ENR_TIM5EN_Pos);}
+}
+void TIM5_Nvic(uint8_t state)
+{ // 50
+	if(state){exe()->write_bit_block(NVIC->ISER, 1, TIM5_IRQn, 1);} else{exe()->write_bit_block(NVIC->ICER, 1, TIM5_IRQn, 1);}
+}
+void TIM5_start(void){ exe()->write_field(&TIM5->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,1); }
+void TIM5_stop(void){ exe()->write_field(&TIM5->CR1, TIM_CR1_CEN_Msk, TIM_CR1_CEN_Pos,0); }
+
+/*** TIM5 INIC Procedure & Function Definition ***/
+static STM32FXXX_TIM5_Handler stm32fxxx_tim5_setup = {
+	.start = TIM5_start,
+	.stop = TIM5_stop,
+};
+
+STM32FXXX_TIM5_Handler* tim5(void){ return (STM32FXXX_TIM5_Handler*) &stm32fxxx_tim5_setup;}
+
+/*** EOF ***/
+
